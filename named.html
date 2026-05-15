@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雅名阁 - 智能中文取名</title>
+<!-- 清秀明体：Noto Serif SC 细体清雅 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   CSS - 中国风设计系统
+   ══════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --red: #C23B3B;
+  --red-dark: #8B1A1A;
+  --gold: #B8963E;
+  --gold-light: #D4BC6E;
+  --ink: #2C2416;
+  --ink-light: #5C5345;
+  --paper: #F5EFE0;
+  --paper-light: #FDF9F2;
+  --border: #D4C8B0;
+  --shadow-sm: 0 2px 8px rgba(44,36,22,0.06);
+  --shadow: 0 4px 24px rgba(44,36,22,0.09);
+  --shadow-lg: 0 8px 40px rgba(44,36,22,0.12);
+  --radius: 8px;
+  --radius-lg: 16px;
+  /* 清秀明体字体栈 */
+  --font-display: "Noto Serif SC","STSong","SimSun","KaiTi",serif;
+  --font-body: "Noto Serif SC","STSong","SimSun","KaiTi","Microsoft YaHei",serif;
+}
+
+body {
+  font-family: var(--font-body);
+  min-height: 100vh;
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-weight: 300;
+
+  /* 水墨画背景 */
+  background:
+    url('bg.jpg') center / cover no-repeat fixed;
+}
+
+/* 半透明遮罩层：保证文字与卡片清晰可读 */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: rgba(252,248,240,0.88);
+}
+
+/* ── Header（匾额风格） ── */
+.header {
+  text-align: center; padding: 44px 20px 28px; position: relative; z-index: 1;
+}
+.header-inner { display: inline-block; position: relative; }
+.header-inner::before {
+  content: ''; position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+  width: 70px; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  border-radius: 2px;
+}
+.header-inner::after {
+  content: ''; position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+  width: 70px; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  border-radius: 2px;
+}
+.header .seal {
+  display: inline-block; width: 56px; height: 56px; line-height: 56px;
+  border: 3px solid var(--red); border-radius: 6px;
+  font-size: 28px; color: var(--red); margin-bottom: 12px;
+  transform: rotate(2deg);
+  background: rgba(195,59,59,0.04);
+  font-weight: 400;
+  font-family: var(--font-display);
+}
+.header h1 {
+  font-size: 46px; font-weight: 400;
+  letter-spacing: 11px;
+  background: linear-gradient(180deg, var(--red-dark) 0%, var(--red) 40%, #6B3020 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-family: var(--font-display);
+}
+.header .subtitle {
+  font-size: 14px; color: var(--ink-light); margin-top: 8px; letter-spacing: 5px;
+  font-family: var(--font-display);
+}
+
+/* ── Container ── */
+.container { max-width: 740px; margin: 0 auto; padding: 0 20px 70px; position: relative; z-index: 1; }
+
+/* ── 自定义输入区 ── */
+.custom-inputs {
+  background: var(--paper-light); border-radius: var(--radius-lg);
+  padding: 22px 32px; margin-bottom: 24px;
+  box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+  display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center;
+}
+.input-group {
+  display: flex; align-items: center; gap: 8px;
+}
+.input-group label {
+  font-size: 14px; font-weight: 700; color: var(--ink);
+  letter-spacing: 2px; white-space: nowrap;
+  font-family: var(--font-display);
+}
+.input-group input {
+  width: 100px; padding: 9px 14px; border-radius: 4px;
+  border: 2px solid var(--border); background: #FFFEFA;
+  font-size: 18px; font-family: var(--font-display);
+  color: var(--ink); text-align: center; letter-spacing: 4px;
+  transition: all 0.25s; outline: none;
+}
+.input-group input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,150,62,0.08); }
+.input-group input::placeholder { color: #C8BBA5; font-size: 13px; letter-spacing: 2px; }
+.input-hint {
+  font-size: 11px; color: #B0A590; letter-spacing: 2px; width: 100%; text-align: center;
+  margin-top: 4px;
+}
+
+/* ── 长度选择器 ── */
+.length-selector {
+  display: flex; gap: 14px; justify-content: center; margin-bottom: 28px;
+}
+.length-btn {
+  padding: 13px 36px; border-radius: 3px; border: 2px solid var(--border);
+  background: var(--paper-light); color: var(--ink); font-size: 16px; cursor: pointer;
+  transition: all 0.28s; font-family: var(--font-display); letter-spacing: 3px;
+  font-weight: 700; position: relative;
+}
+.length-btn:hover { border-color: var(--gold); color: var(--red); background: #FFFCF5; }
+.length-btn.active {
+  background: var(--red); color: #FFFEF8; border-color: var(--red);
+  box-shadow: 0 4px 18px rgba(195,59,59,0.30);
+}
+.length-btn.active::after {
+  content: ''; position: absolute; top: 4px; left: 4px; right: 4px; bottom: 4px;
+  border: 1px solid rgba(255,255,255,0.25); border-radius: 1px; pointer-events: none;
+}
+
+/* ── 名字卡片（卷轴画风格） ── */
+.name-card {
+  background: var(--paper-light);
+  border-radius: var(--radius-lg);
+  padding: 44px 28px 36px;
+  box-shadow: var(--shadow-lg);
+  text-align: center; margin-bottom: 28px;
+  border: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.name-card::before {
+  content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 5px;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--gold-light) 15%, var(--gold) 50%, var(--gold-light) 85%, transparent 100%);
+  border-radius: 0 0 3px 3px;
+}
+.name-card::after {
+  content: ''; position: absolute; bottom: 0; left: 16px; right: 16px; height: 5px;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--gold-light) 15%, var(--gold) 50%, var(--gold-light) 85%, transparent 100%);
+  border-radius: 3px 3px 0 0;
+}
+/* 四角暗纹 */
+.name-card .corner {
+  position: absolute; width: 32px; height: 32px; pointer-events: none;
+  border-color: var(--border); border-style: solid;
+}
+.name-card .corner.tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+.name-card .corner.tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+.name-card .corner.bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+.name-card .corner.br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+.name-display {
+  display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+  align-items: center; margin-bottom: 34px;
+}
+.char-wrapper { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+/* 米字格单字 — 瘦金体 */
+.char-box {
+  width: 96px; height: 96px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 54px; font-weight: 400; color: var(--ink);
+  background: linear-gradient(180deg, #FFFEFA 0%, #FEFAF0 100%);
+  border: 2px solid #D4C8B0; border-radius: 4px;
+  transition: all 0.3s; cursor: default; position: relative;
+  user-select: none;
+  font-family: var(--font-display);
+  letter-spacing: 2px;
+}
+.char-box::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%;
+  border-left: 1px dashed rgba(180,160,130,0.25); pointer-events: none;
+}
+.char-box::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%;
+  border-top: 1px dashed rgba(180,160,130,0.25); pointer-events: none;
+}
+.char-box.surname {
+  border-color: var(--gold); background: linear-gradient(180deg, #FFFEFA 0%, #FFF9EC 100%);
+}
+.char-box:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(44,36,22,0.14); }
+.char-box.custom {
+  border-color: var(--red); border-style: solid;
+  box-shadow: inset 0 0 0 1px rgba(195,59,59,0.10);
+}
+
+.char-divider {
+  font-size: 20px; color: var(--gold); font-weight: 300; margin: 0 4px;
+  user-select: none; align-self: center;
+}
+
+.char-label {
+  font-size: 11px; color: var(--ink-light); letter-spacing: 3px;
+  text-align: center; margin-top: -2px;
+}
+.char-label.custom { color: var(--red); font-weight: 700; }
+
+/* 锁定按钮 */
+.lock-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border);
+  background: var(--paper-light); cursor: pointer; font-size: 14px;
+  transition: all 0.25s; display: flex; align-items: center; justify-content: center;
+  line-height: 1; padding: 0;
+}
+.lock-btn:hover { border-color: var(--gold); background: #FFFCF5; }
+.lock-btn.locked {
+  background: var(--red); border-color: var(--red); color: #fff;
+  box-shadow: 0 2px 8px rgba(195,59,59,0.22);
+}
+
+/* ── 操作按钮 ── */
+.actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  padding: 12px 28px; border-radius: 3px; font-size: 14px; cursor: pointer;
+  font-family: var(--font-display); font-weight: 700; letter-spacing: 2px;
+  transition: all 0.25s; border: none;
+}
+.btn-primary { background: var(--red); color: #FFFEF8; box-shadow: 0 3px 14px rgba(195,59,59,0.22); letter-spacing: 3px; }
+.btn-primary:hover { background: var(--red-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(195,59,59,0.32); }
+.btn-outline { background: transparent; color: var(--red); border: 2px solid var(--red); }
+.btn-outline:hover { background: #FEF5F5; }
+.btn-ghost { background: transparent; color: var(--ink-light); border: 2px solid var(--border); }
+.btn-ghost:hover { border-color: var(--ink-light); color: var(--ink); }
+
+/* ── 字义解读面板 ── */
+.meaning-panel { margin-bottom: 36px; }
+.meaning-panel h2 {
+  font-size: 22px; font-weight: 400; color: var(--ink); text-align: center;
+  margin-bottom: 24px; letter-spacing: 6px;
+  display: flex; align-items: center; gap: 16px; justify-content: center;
+  font-family: var(--font-display);
+}
+.meaning-panel h2::before, .meaning-panel h2::after {
+  content: '◇'; display: block; font-size: 8px; color: var(--gold);
+}
+.meaning-cards { display: grid; gap: 18px; }
+.meaning-card {
+  background: var(--paper-light); border-radius: var(--radius); padding: 26px 28px;
+  box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+  display: flex; gap: 22px; align-items: flex-start;
+  animation: fadeSlideIn 0.45s ease both;
+  transition: all 0.25s; position: relative;
+}
+.meaning-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.meaning-card.surname-card { border-left: 5px solid var(--gold); }
+.meaning-card.given-card { border-left: 5px solid var(--red); }
+
+.meaning-card .big-char {
+  font-size: 52px; font-weight: 400; min-width: 56px; text-align: center;
+  line-height: 1; color: var(--ink);
+  font-family: var(--font-display);
+  background: radial-gradient(circle, rgba(200,160,100,0.06) 0%, transparent 75%);
+  border-radius: 4px; padding: 4px 6px;
+}
+.meaning-card .info { flex: 1; min-width: 0; }
+.meaning-card .info .pinyin {
+  font-size: 13px; color: var(--ink-light); margin-bottom: 6px;
+  letter-spacing: 1px; font-style: italic;
+}
+.meaning-card .info .meaning-title {
+  font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 8px;
+  letter-spacing: 2px;
+}
+.meaning-card .info .meaning-desc {
+  font-size: 14px; color: #5C5345; line-height: 1.85; text-align: justify;
+}
+.meaning-card .info .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.meaning-card .info .tag {
+  padding: 5px 14px; border-radius: 3px; font-size: 12px; letter-spacing: 2px;
+  font-weight: 600;
+}
+.tag.red { background: #FDF0F0; color: var(--red); border: 1px solid #F0C8C8; }
+.tag.gold { background: #FFFCF0; color: #8B7A20; border: 1px solid #E5D8A0; }
+.tag.plain { background: #F8F4EC; color: #6B5A3E; border: 1px solid #D4C8B0; }
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── 诗词来源展示 ── */
+.poem-quote {
+  background: var(--paper-light); border-radius: var(--radius);
+  padding: 20px 28px; margin-bottom: 20px;
+  box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+  border-left: 4px solid var(--gold); text-align: center;
+  animation: fadeSlideIn 0.4s ease both;
+}
+.poem-quote .poem-line {
+  font-size: 18px; color: var(--ink); letter-spacing: 3px;
+  line-height: 1.8; font-family: var(--font-display);
+}
+.poem-quote .poem-source {
+  font-size: 13px; color: var(--ink-light); margin-top: 8px;
+  letter-spacing: 2px;
+}
+.poem-quote .poem-mood {
+  display: inline-block; padding: 2px 10px; border-radius: 20px;
+  background: #FDF5EC; color: #A67C3C; font-size: 11px; letter-spacing: 2px;
+  margin-left: 6px; border: 1px solid #E5D5B0;
+}
+
+/* ── 收藏夹 ── */
+.favorites-panel { margin-bottom: 36px; }
+.favorites-panel h2 {
+  font-size: 22px; font-weight: 400; color: var(--ink); text-align: center;
+  margin-bottom: 20px; letter-spacing: 6px;
+  display: flex; align-items: center; gap: 16px; justify-content: center;
+  font-family: var(--font-display);
+}
+.favorites-panel h2::before, .favorites-panel h2::after {
+  content: '◇'; display: block; font-size: 8px; color: var(--gold);
+}
+.favorites-list { display: grid; gap: 14px; }
+.fav-item {
+  background: var(--paper-light); border-radius: var(--radius);
+  padding: 18px 22px; box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border); border-left: 5px solid var(--gold);
+  display: flex; align-items: center; gap: 16px;
+  animation: fadeSlideIn 0.35s ease both;
+  transition: all 0.2s;
+}
+.fav-item:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.fav-item .fav-name {
+  font-size: 26px; font-weight: 600; color: var(--ink);
+  font-family: var(--font-display); letter-spacing: 4px;
+  cursor: pointer; white-space: nowrap;
+  transition: color 0.2s;
+}
+.fav-item .fav-name:hover { color: var(--red); }
+.fav-item .fav-brief {
+  flex: 1; font-size: 12px; color: var(--ink-light);
+  line-height: 1.6; letter-spacing: 1px; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fav-item .fav-date {
+  font-size: 11px; color: #B0A590; letter-spacing: 1px; white-space: nowrap;
+}
+.fav-item .fav-del {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border);
+  background: transparent; cursor: pointer; font-size: 14px; color: var(--ink-light);
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.fav-item .fav-del:hover { background: #FEF0F0; border-color: var(--red); color: var(--red); }
+.favorites-actions { text-align: center; margin-top: 18px; }
+
+.empty-fav {
+  text-align: center; padding: 40px 20px; color: #C0B5A0;
+  font-size: 14px; letter-spacing: 3px;
+}
+.empty-fav .icon { font-size: 40px; display: block; margin-bottom: 10px; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; top: 28px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: #F5EFE0; padding: 12px 32px; border-radius: 3px;
+  font-size: 14px; letter-spacing: 3px; z-index: 999; pointer-events: none;
+  animation: toastIn 0.35s ease, toastOut 0.35s ease 2s forwards;
+  box-shadow: 0 6px 24px rgba(44,36,22,0.25);
+  font-family: var(--font-display);
+  border: 1px solid rgba(200,165,70,0.3);
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(-20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ── Footer ── */
+.footer {
+  text-align: center; padding: 24px; color: var(--ink-light); font-size: 13px;
+  letter-spacing: 3px; position: relative; z-index: 1;
+}
+.footer::before {
+  content: ''; display: block; width: 50px; height: 1px;
+  background: var(--border); margin: 0 auto 14px;
+}
+
+/* ── 响应式 ── */
+@media (max-width: 600px) {
+  .header h1 { font-size: 32px; letter-spacing: 7px; }
+  .header .seal { width: 44px; height: 44px; line-height: 44px; font-size: 22px; }
+  .char-box { width: 70px; height: 70px; font-size: 40px; }
+  .name-display { gap: 8px; }
+  .custom-inputs { padding: 16px 18px; gap: 10px; }
+  .input-group input { width: 80px; font-size: 16px; }
+  .meaning-card { flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 22px 18px; }
+  .meaning-card .big-char { font-size: 42px; }
+  .meaning-card .info .meaning-desc { text-align: center; }
+  .btn { padding: 10px 20px; font-size: 13px; letter-spacing: 1px; }
+  .length-btn { padding: 10px 24px; font-size: 14px; }
+  .actions { gap: 8px; }
+  .name-card { padding: 36px 18px 28px; }
+  .fav-item { flex-wrap: wrap; gap: 8px; padding: 14px 16px; }
+  .fav-item .fav-name { font-size: 22px; }
+  .fav-item .fav-brief { white-space: normal; font-size: 11px; width: 100%; }
+  .poem-quote .poem-line { font-size: 15px; }
+  .lock-btn { width: 30px; height: 30px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ Header ═══ -->
+<header class="header">
+  <div class="header-inner">
+    <h1>雅 名 阁</h1>
+    <p class="subtitle">取一个雅致的中国名字</p>
+  </div>
+</header>
+
+<!-- ═══ Main ═══ -->
+<div class="container">
+
+  <!-- 自定义输入区 -->
+  <div class="custom-inputs">
+    <div class="input-group">
+      <label for="inputSurname">指定姓氏</label>
+      <input type="text" id="inputSurname" placeholder="留空随机" maxlength="2" autocomplete="off">
+    </div>
+    <div class="input-group">
+      <label for="inputGiven">指定名字</label>
+      <input type="text" id="inputGiven" placeholder="留空随机" maxlength="3" autocomplete="off">
+    </div>
+    <div class="input-hint">输入想用的字，留空则随机生成</div>
+  </div>
+
+  <!-- 长度选择 -->
+  <div class="length-selector">
+    <button class="length-btn" data-len="2">二 字</button>
+    <button class="length-btn active" data-len="3">三 字</button>
+    <button class="length-btn" data-len="4">四 字</button>
+  </div>
+
+  <!-- 名字展示区 -->
+  <div class="name-card" id="nameCard">
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+    <div class="name-display" id="nameDisplay"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnRegenerate">随 机 取 名</button>
+      <button class="btn btn-ghost" id="btnUnlockAll">全 部 解 锁</button>
+      <button class="btn btn-ghost" id="btnClearAll">全 部 清 除</button>
+      <button class="btn btn-ghost" id="btnPoem">诗 取 名 字</button>
+      <button class="btn btn-outline" id="btnSave" style="border-color:var(--gold);color:var(--gold);font-size:20px;padding:8px 16px;" title="收藏此名">★</button>
+    </div>
+  </div>
+
+  <!-- 诗词来源 -->
+  <div id="poemSource" style="display:none;"></div>
+
+  <!-- 字义解读 -->
+  <div class="meaning-panel" id="meaningPanel">
+    <h2>字 义 解 读</h2>
+    <div class="meaning-cards" id="meaningCards"></div>
+  </div>
+
+</div>
+
+  <!-- 收藏夹 -->
+  <div class="favorites-panel" id="favoritesPanel" style="display:none;">
+    <h2>姓 名 收 藏</h2>
+    <div class="favorites-list" id="favoritesList"></div>
+    <div class="favorites-actions" id="favActions" style="display:none;">
+      <button class="btn btn-ghost" id="btnClearFavs" style="font-size:12px;padding:8px 20px;">清空收藏夹</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ Footer ═══ -->
+<footer class="footer">雅名阁 · 每一字都有它的来处</footer>
+
+<!-- Toast -->
+<div id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  数据库：百家姓精选（80个单姓）
+// ═══════════════════════════════════════════
+const SURNAMES = [
+  { char:'王',py:'wáng',meaning:'王者之风',desc:'本义为君王、首领，甲骨文作斧钺之形，象征生杀大权。天下第一大姓，寓意尊贵不凡、气度恢宏，有领袖之风范。',tags:['尊贵','领袖','气度'] },
+  { char:'李',py:'lǐ',meaning:'桃李成蹊',desc:'本义为李树，果实繁盛。《史记》"桃李不言，下自成蹊"。寓意硕果累累、德高望重，自有美名远扬。',tags:['丰收','德望','繁盛'] },
+  { char:'张',py:'zhāng',meaning:'张弛有度',desc:'从弓从长，本义为拉弓开弦。《礼记》"一张一弛，文武之道也"。寓意收放自如、进退有据。',tags:['开阔','进取','有度'] },
+  { char:'刘',py:'liú',meaning:'文韬武略',desc:'本义为斧钺一类兵器。《说文》"刘，杀也"。后引申为战胜攻取。寓意文武兼修、所向披靡。',tags:['勇武','胜利','兼才'] },
+  { char:'陈',py:'chén',meaning:'推陈出新',desc:'从阜从東，本义为陈列、布列。《礼记》"陈其宗器"。寓意坦荡磊落、善于展现，亦含革故鼎新之意。',tags:['坦荡','传承','创新'] },
+  { char:'杨',py:'yáng',meaning:'白杨挺拔',desc:'杨树高大笔直，自古喻君子。《古诗》"白杨多悲风，萧萧愁杀人"。寓意正直挺拔、坚韧不拔。',tags:['正直','坚韧','挺拔'] },
+  { char:'赵',py:'zhào',meaning:'兼程并进',desc:'《说文》"赵，趋赵也"，本义为疾行、超越。百家姓居首。寓意雷厉风行、超越自我。',tags:['敏捷','进取','卓越'] },
+  { char:'黄',py:'huáng',meaning:'金玉满堂',desc:'本义为土地之色，《易经》"天玄而地黄"。后引申为黄金之色，为五色之尊。寓意尊贵荣华。',tags:['尊贵','富足','辉煌'] },
+  { char:'周',py:'zhōu',meaning:'周而不比',desc:'《论语》"君子周而不比"。本义为周密、周遍。又为周朝八百年基业。寓意周全圆满、源远流长。',tags:['周密','圆满','源长'] },
+  { char:'吴',py:'wú',meaning:'豪迈不羁',desc:'古国名，吴越之地多慷慨之士。李白"吴歌楚舞欢未毕"。寓意豪爽洒脱、不拘一格。',tags:['豪爽','开朗','洒脱'] },
+  { char:'徐',py:'xú',meaning:'安步当车',desc:'从彳余声，本义为慢步行走。《战国策》"徐行而救火"。寓意从容稳重、不疾不徐。',tags:['稳重','从容','踏实'] },
+  { char:'孙',py:'sūn',meaning:'谦以自牧',desc:'《说文》"孙，子之子也"。引申为谦逊、恭顺。《易经》"谦谦君子，卑以自牧"。寓意谦和豁达。',tags:['谦逊','延续','和谐'] },
+  { char:'马',py:'mǎ',meaning:'龙马精神',desc:'马为六畜之首，象征奔腾与自由。《易经》"乾为马"。寓意精力旺盛、一马当先。',tags:['活力','奔腾','精神'] },
+  { char:'朱',py:'zhū',meaning:'赤诚丹心',desc:'朱砂之色，古代正色之一，用于御批与印章。文天祥"留取丹心照汗青"。寓意赤胆忠心。',tags:['赤诚','吉祥','热烈'] },
+  { char:'胡',py:'hú',meaning:'襟怀洒落',desc:'古代泛指北方民族，胡人豪迈。李白"胡人落泪沾边草"。寓意胸怀宽广、豪迈洒脱。',tags:['豪迈','洒脱','宽广'] },
+  { char:'郭',py:'guō',meaning:'固若金汤',desc:'《说文》"郭，外城也"。城之外墙，护卫之用。寓意稳重可靠、坚不可摧。',tags:['可靠','稳重','坚固'] },
+  { char:'林',py:'lín',meaning:'蔚然深秀',desc:'《说文》"平土有丛木曰林"。欧阳修"树林阴翳，鸣声上下"。寓意生机盎然、郁郁葱葱。',tags:['繁盛','生机','深秀'] },
+  { char:'何',py:'hé',meaning:'担负重任',desc:'本义为担负。《诗经》"何蓑何笠"。引申为何其、如何。寓意勇于担当、善于发问。',tags:['担当','探索','坚毅'] },
+  { char:'高',py:'gāo',meaning:'高瞻远瞩',desc:'《说文》"高，崇也"。由台观之高引申为一切崇高之称。寓意志向高远、品德高尚。',tags:['高尚','高远','卓越'] },
+  { char:'罗',py:'luó',meaning:'包罗万象',desc:'《说文》"罗，以丝罟鸟也"。引申为网罗、搜集。曹植"罗致英杰"。寓意海纳百川。',tags:['包容','广博','聚拢'] },
+  { char:'郑',py:'zhèng',meaning:'郑重其事',desc:'古国名，郑国子产为春秋名相。《论语》"为命……郑国之为也"。寓意严谨庄重、一丝不苟。',tags:['端正','严谨','庄重'] },
+  { char:'梁',py:'liáng',meaning:'栋梁之材',desc:'《尔雅》"杗廇谓之梁"。房之脊梁、水之桥梁。寓意家国柱石、堪当大任。',tags:['栋梁','担当','坚实'] },
+  { char:'谢',py:'xiè',meaning:'感恩怀德',desc:'本义为辞去、拒绝，后引申为凋谢、感谢。《诗经》"谢于诚归"。寓意谦和有礼、知恩图报。',tags:['感恩','谦和','礼让'] },
+  { char:'宋',py:'sòng',meaning:'安居乐业',desc:'《说文》"宋，居也"。又为春秋宋国，文化之邦。孔子先祖为宋人。寓意安定祥和。',tags:['安定','祥和','文化'] },
+  { char:'唐',py:'táng',meaning:'恢宏大度',desc:'《说文》"唐，大言也"。引申为广大、浩荡。大唐气度，万国来朝。寓意气象万千。',tags:['恢宏','坦荡','大气'] },
+  { char:'韩',py:'hán',meaning:'刚正不阿',desc:'本义为井垣、围栏。韩非为法家集大成者。寓意界限分明、筋骨强劲。',tags:['坚定','原则','刚劲'] },
+  { char:'曹',py:'cáo',meaning:'群英荟萃',desc:'《说文》"曹，狱之两曹也"。引申为群、辈。曹操"周公吐哺，天下归心"。寓意群策群力。',tags:['合作','团结','聚力'] },
+  { char:'许',py:'xǔ',meaning:'一诺千金',desc:'《说文》"许，听也"。本义为应允、许可。《史记》"得黄金百斤，不如得季布一诺"。寓意诚信为本。',tags:['诚信','承诺','信赖'] },
+  { char:'冯',py:'féng',meaning:'乘风破浪',desc:'《说文》"冯，马行疾也"。引申为凭借、依仗。苏轼"冯虚御风"。寓意借势腾飞。',tags:['借助','腾飞','灵巧'] },
+  { char:'萧',py:'xiāo',meaning:'风清月朗',desc:'本义为艾蒿，引申为萧瑟清寂。《诗经》"风雨潇潇"。陶渊明"采菊东篱下，悠然见南山"。寓意淡泊清远。',tags:['清雅','淡泊','超然'] },
+  { char:'程',py:'chéng',meaning:'前程万里',desc:'《说文》"程，品也"。从禾呈声，本义为称量谷物。引申为法度、章程、路程。寓意循规蹈矩、前程锦绣。',tags:['前程','规范','锦绣'] },
+  { char:'沈',py:'shěn',meaning:'沈潜刚克',desc:'本义为沉入水中。《尚书》"沈潜刚克，高明柔克"。寓意深沉内敛、以柔克刚。',tags:['沉稳','内敛','深沉'] },
+  { char:'叶',py:'yè',meaning:'枝繁叶茂',desc:'《说文》"叶，草木之叶也"。一叶知秋，落叶归根。寓意思源念本、生生不息。',tags:['生机','繁茂','思源'] },
+  { char:'苏',py:'sū',meaning:'万物复苏',desc:'《说文》"苏，桂荏也"。又为苏醒、复苏。苏轼"大江东去，浪淘尽，千古风流人物"。寓意文采焕发。',tags:['苏醒','生机','文采'] },
+  { char:'潘',py:'pān',meaning:'才如江海',desc:'本义为淘米水，引申为滋养、润泽。潘岳为晋代美男子与文学家。寓意才华横溢。',tags:['才华','滋养','充沛'] },
+  { char:'杜',py:'dù',meaning:'杜若芳洁',desc:'杜梨树木质坚实。杜甫"两个黄鹂鸣翠柳"。寓意质朴坚实、文采芬芳。',tags:['质朴','坚实','芬芳'] },
+  { char:'夏',py:'xià',meaning:'生如夏花',desc:'《说文》"夏，中国之人也"。又为四季之夏，万物繁茂。泰戈尔"生如夏花之绚烂"。寓意热情奔放。',tags:['热烈','盛大','奔放'] },
+  { char:'钟',py:'zhōng',meaning:'钟灵毓秀',desc:'《说文》"钟，乐钟也"。引申为聚集、专注。陆游"钟灵毓秀"。寓意聚天地灵气、凝日月精华。',tags:['灵秀','专注','雅致'] },
+  { char:'汪',py:'wāng',meaning:'汪洋浩博',desc:'《说文》"汪，深广也"。扬雄"汪洋浩博"。寓意学识如汪洋大海，深不可测。',tags:['宽广','深邃','包容'] },
+  { char:'田',py:'tián',meaning:'福田心耕',desc:'《说文》"田，陈也，树谷曰田"。佛家"福田心耕"。寓意脚踏实地、勤劳致富。',tags:['勤劳','踏实','丰收'] },
+  { char:'万',py:'wàn',meaning:'万象更新',desc:'《说文》"万，虫也"，后借为数目极多之义。寓意包罗万象、前程万里。',tags:['博大','无限','繁荣'] },
+  { char:'石',py:'shí',meaning:'金石可镂',desc:'《荀子》"锲而不舍，金石可镂"。石头坚硬耐久。寓意意志坚定、不可动摇。',tags:['坚定','坚固','恒久'] },
+  { char:'龙',py:'lóng',meaning:'飞龙在天',desc:'《易经》"飞龙在天，利见大人"。龙为华夏图腾，九似之兽。象征至高无上的尊贵。',tags:['尊贵','祥瑞','飞腾'] },
+  { char:'白',py:'bái',meaning:'清白的雪',desc:'白色，纯洁之色。《楚辞》"伏清白以死直兮"。李白"白也诗无敌，飘然思不群"。寓意清白自守。',tags:['纯洁','明亮','磊落'] },
+  { char:'陆',py:'lù',meaning:'陆海潘江',desc:'高平之地为陆。《诗经》"考槃在陆"。钟嵘"陆才如海，潘才如江"。寓意厚重沉稳。',tags:['稳重','广阔','厚实'] },
+  { char:'秦',py:'qín',meaning:'大秦气象',desc:'秦为春秋强国，始皇一统天下。李白"秦王扫六合，虎视何雄哉"。寓意大气磅礴。',tags:['大气','统一','强盛'] },
+  { char:'江',py:'jiāng',meaning:'大江东去',desc:'《说文》"江，水。出蜀湔氐徼外崏山入海"。苏轼"大江东去，浪淘尽"。寓意壮阔豪迈。',tags:['壮阔','包容','流转'] },
+  { char:'薛',py:'xuē',meaning:'薛涛笺上',desc:'薛国之后，唐代薛涛制笺，文采风流。寓意兰心蕙质、才情并茂。',tags:['文采','雅致','诗意'] },
+  { char:'常',py:'cháng',meaning:'松柏常青',desc:'《诗经》"如月之恒，如日之升"。恒常持久、始终如一。寓意始终不渝、万古长青。',tags:['恒久','稳定','长青'] },
+  { char:'康',py:'kāng',meaning:'福寿康宁',desc:'《尚书》"五福：一曰寿，二曰富，三曰康宁"。寓意身体健康、生活富足安宁。',tags:['安康','健康','幸福'] },
+  { char:'严',py:'yán',meaning:'严于律己',desc:'《礼记》"严师为难"。严格庄重，不怒自威。寓意自律甚严、一丝不苟。',tags:['严格','自律','严谨'] },
+  { char:'姜',py:'jiāng',meaning:'老而弥坚',desc:'姜姓源于神农氏，姜子牙八十遇文王。《宋史》"姜桂之性，到老愈辣"。寓意愈老弥坚。',tags:['刚毅','稳重','老成'] },
+  { char:'范',py:'fàn',meaning:'以身作则',desc:'《说文》"范，法也"。模子、典范。范仲淹"先天下之忧而忧，后天下之乐而乐"。',tags:['楷模','典范','风范'] },
+  { char:'戴',py:'dài',meaning:'顶天立地',desc:'《说文》"戴，分物得增益曰戴"。头顶、承载。《孟子》"颁白者不负戴于道路矣"。寓意担当大任。',tags:['尊重','担当','仰望'] },
+  { char:'金',py:'jīn',meaning:'金声玉振',desc:'《孟子》"金声而玉振之也"。五金之首，百炼不轻。象征珍贵永恒、华美庄严。',tags:['珍贵','华美','坚固'] },
+  { char:'彭',py:'péng',meaning:'气势磅礴',desc:'本义为鼓声。《说文》"彭，鼓声也"。彭祖寿八百岁。寓意气势宏大、声名远扬。',tags:['气势','声势','长寿'] },
+  { char:'蒋',py:'jiǎng',meaning:'清白如玉',desc:'本义为水生植物茭白，洁白如玉。寓意品格清白、清雅脱俗、出淤泥不染。',tags:['清雅','高洁','脱俗'] },
+  { char:'董',py:'dǒng',meaning:'明察秋毫',desc:'《尚书》"董之用威"。监督、管理之义。董仲舒"罢黜百家，独尊儒术"。寓意正派明察。',tags:['明察','管理','正派'] },
+  { char:'柳',py:'liǔ',meaning:'柳暗花明',desc:'柳树柔韧，随风摇曳而不折。陆游"山重水复疑无路，柳暗花明又一村"。寓意柔中带刚。',tags:['柔美','坚韧','希望'] },
+  { char:'袁',py:'yuán',meaning:'袁安高卧',desc:'本义为长衣，引申为安逸。袁安卧雪，高风亮节。寓意安闲自在、气定神闲。',tags:['安闲','自在','淡定'] },
+  { char:'孔',py:'kǒng',meaning:'见微知著',desc:'孔子为万世师表。《论语》集大成。孔，通也，达也。寓意通达事理、洞明世事。',tags:['通达','智慧','儒学'] },
+  { char:'顾',py:'gù',meaning:'顾盼生辉',desc:'《说文》"顾，还视也"。回头看、关照之义。《诗经》"顾我复我"。寓意关怀备至。',tags:['关怀','周全','温暖'] },
+  { char:'文',py:'wén',meaning:'文质彬彬',desc:'《论语》"文质彬彬，然后君子"。纹理、文章、文化之义。文天祥"人生自古谁无死"。',tags:['文采','才华','儒雅'] },
+  { char:'孟',py:'mèng',meaning:'孟母三迁',desc:'《说文》"孟，长也"，排行第一。孟子为亚圣。孟母三迁教子。寓意教子有方、领袖群伦。',tags:['领先','卓越','教范'] },
+  { char:'段',py:'duàn',meaning:'锦绣华章',desc:'《说文》"段，椎物也"。分而为段。段玉裁注《说文解字》。寓意义理分明、条理清晰。',tags:['条理','分明','华章'] },
+  { char:'方',py:'fāng',meaning:'方正不屈',desc:'《说文》"方，并船也"。引申为方正、方向。《易经》"直其正也，方其义也"。寓意刚正不阿。',tags:['端正','明确','正直'] },
+  { char:'贺',py:'hè',meaning:'喜气洋洋',desc:'《诗经》"四方来贺"。庆贺、道喜。每逢喜事必有贺。寓意喜气盈门、吉庆满堂。',tags:['喜庆','吉祥','欢愉'] },
+  { char:'姚',py:'yáo',meaning:'姚黄魏紫',desc:'姚黄为牡丹极品花王。欧阳修"姚黄魏紫开次第"。寓意华贵无匹、艳丽动人。',tags:['华美','富贵','艳丽'] },
+  { char:'易',py:'yì',meaning:'易知简能',desc:'《易经》之易，含变易、简易、不易三义。东方朔"谈何容易"。寓意变通灵活。',tags:['变通','灵活','简易'] },
+  { char:'史',py:'shǐ',meaning:'史笔如铁',desc:'《说文》"史，记事者也"。史官秉笔直书，不畏权势。司马迁忍辱著《史记》。寓意求真务实。',tags:['真实','公正','秉笔'] },
+  { char:'毛',py:'máo',meaning:'毛遂自荐',desc:'毛遂自荐于平原君，终以三寸不烂之舌定盟。寓意自信勇敢、该出手时就出手。',tags:['细致','勇敢','自信'] },
+  { char:'侯',py:'hóu',meaning:'侯服于周',desc:'《诗经》"侯服于周"。古爵位名，公侯伯子男第二等。寓意身份尊贵、志向远大。',tags:['高贵','远大','气度'] },
+  { char:'熊',py:'xióng',meaning:'熊罴之师',desc:'《尚书》"则亦有熊罴之士"。熊为猛兽，力大无穷。周文王卜"非熊非罴"。寓意雄才大略。',tags:['力量','威武','雄略'] },
+  { char:'武',py:'wǔ',meaning:'文武兼资',desc:'《左传》"止戈为武"。楚庄王"夫武，禁暴戢兵保大定功安民和众丰财者也"。寓意刚柔相济。',tags:['勇武','果敢','兼才'] },
+  { char:'乔',py:'qiáo',meaning:'乔木世家',desc:'《诗经》"出自幽谷，迁于乔木"。乔木高大参天。《孟子》"所谓故国者，非谓有乔木之谓也"。',tags:['高大','卓越','世家'] },
+  { char:'丁',py:'dīng',meaning:'丁火之光',desc:'天干第四位，五行属火。星星之火，可以燎原。《尔雅》"丁，当也"。寓意一往无前。',tags:['热情','活力','担当'] },
+  { char:'龚',py:'gōng',meaning:'恭敬谦和',desc:'《说文》"龚，给也"。从共龙声。通恭，恭敬之义。寓意恭敬有礼、乐于助人。',tags:['恭敬','奉献','有礼'] },
+  { char:'谭',py:'tán',meaning:'谈言微中',desc:'《说文》"谭，语及也"。同谈，指深入交谈。《史记》"谈言微中，可以解纷"。寓意善于表达。',tags:['善谈','深刻','表达'] },
+  // ── 扩充姓氏 ──
+  { char:'蔡',py:'cài',meaning:'蔡泽芳华',desc:'古国名，蔡邕为东汉大儒、书法家。寓意博学多才、书卷气浓。',tags:['博学','书法','儒雅'] },
+  { char:'曾',py:'zēng',meaning:'曾参之孝',desc:'曾子为孔子弟子，著《大学》。曾巩为唐宋八大家。寓意孝悌忠信。',tags:['孝悌','忠信','文华'] },
+  { char:'邱',py:'qiū',meaning:'邱壑在胸',desc:'《说文》以丘为邱。山丘、丘陵。寓意胸有丘壑、格局宏大。',tags:['格局','宏大','丘壑'] },
+  { char:'邵',py:'shào',meaning:'邵平种瓜',desc:'邵平为秦东陵侯，秦亡后种瓜长安城东。寓意安贫乐道、随遇而安。',tags:['淡然','高洁','隐逸'] },
+  { char:'贾',py:'jiǎ',meaning:'贾谊怀才',desc:'贾谊为西汉大儒，年少成名。寓意才华横溢、少年得志。',tags:['才华','早慧','儒雅'] },
+  { char:'阎',py:'yán',meaning:'阎闾安宁',desc:'本义为里巷之门。阎立本为唐代大画家。寓意闾里安宁、艺术天赋。',tags:['安宁','艺术','里巷'] },
+  { char:'郝',py:'hǎo',meaning:'郝隆晒书',desc:'郝隆为晋代名士，七月七日晒腹中书。寓意满腹诗书、学识渊博。',tags:['博学','名士','洒脱'] },
+  { char:'傅',py:'fù',meaning:'傅说举于版筑',desc:'傅说为商王武丁贤相。《孟子》"傅说举于版筑之间"。',tags:['贤能','栋梁','隐逸'] },
+  { char:'于',py:'yú',meaning:'于飞之乐',desc:'《诗经》"之子于归，宜其室家"。于谦"粉身碎骨浑不怕"。',tags:['坚贞','高洁','正直'] },
+  { char:'葛',py:'gě',meaning:'葛天氏之民',desc:'葛天氏为上古治世。葛洪为晋代道士、医学家。寓意古朴自然。',tags:['古朴','自然','道家'] },
+  { char:'卢',py:'lú',meaning:'卢前王后',desc:'卢照邻为初唐四杰之一。寓意才华出众、名列前茅。',tags:['才华','名次','文采'] },
+  { char:'崔',py:'cuī',meaning:'崔巍高峻',desc:'《诗经》"南山崔崔"。山势高大。崔颢"昔人已乘黄鹤去"。',tags:['高大','诗才','高峻'] },
+  { char:'霍',py:'huò',meaning:'霍然开朗',desc:'霍去病为汉朝名将，封狼居胥。寓意英武绝伦、战功赫赫。',tags:['英武','功勋','果敢'] },
+  { char:'阮',py:'ruǎn',meaning:'竹林遗韵',desc:'阮籍为竹林七贤之首，放任不羁。《世说》"阮籍猖狂"。',tags:['不羁','才情','隐逸'] },
+  { char:'蓝',py:'lán',meaning:'蓝田生玉',desc:'《搜神记》"蓝田生玉"。蓝田产美玉。寓意出产英才、人杰地灵。',tags:['美玉','英才','灵秀'] },
+  { char:'颜',py:'yán',meaning:'颜回之德',desc:'颜回为孔子最得意弟子。"一箪食一瓢饮，人不堪其忧，回也不改其乐"。',tags:['贤德','安贫','好学'] },
+  { char:'倪',py:'ní',meaning:'倪端初露',desc:'本义为小儿、端倪。倪瓒为元四家之一，画风清逸。',tags:['清逸','艺术','端倪'] },
+  { char:'鲁',py:'lǔ',meaning:'鲁壁藏经',desc:'鲁国孔子故里。鲁壁藏经传世。寓意文化深厚、儒学正宗。',tags:['文化','儒学','正宗'] },
+  { char:'韦',py:'wéi',meaning:'韦编三绝',desc:'孔子读《易》韦编三绝。韦应物为唐代山水诗人。',tags:['勤学','文雅','坚韧'] },
+  { char:'任',py:'rén',meaning:'任侠尚义',desc:'任侠之气，重义轻生。任昉为南朝文学家。寓意侠肝义胆。',tags:['侠义','担当','文学'] },
+  { char:'雷',py:'léi',meaning:'雷霆万钧',desc:'雷为天威。《易经》"雷在天上，大壮"。雷震万物苏醒。',tags:['威严','力量','苏醒'] },
+  { char:'莫',py:'mò',meaning:'莫邪干将',desc:'莫邪为古代名剑。莫愁为洛阳女儿。寓意珍贵独特。',tags:['珍贵','独特','传奇'] },
+  { char:'温',py:'wēn',meaning:'温润如玉',desc:'《礼记》"温润而泽"。温庭筠为花间词祖。寓意温和儒雅。',tags:['温和','儒雅','文采'] },
+  { char:'梅',py:'méi',meaning:'梅妻鹤子',desc:'林逋以梅为妻，以鹤为子。疏影横斜水清浅，暗香浮动月黄昏。',tags:['高洁','隐逸','孤傲'] },
+  { char:'盛',py:'shèng',meaning:'盛世风华',desc:'兴盛、盛大。《诗经》"盛兮"。寓意繁荣昌盛、前程似锦。',tags:['繁荣','昌盛','锦绣'] },
+  // ── 三十部小说人物姓氏 ──
+  { char:'关',py:'guān',meaning:'关山飞渡',desc:'关羽为三国名将，义薄云天，后世尊为武圣。忠义千秋。',tags:['忠义','武圣','气概'] },
+  { char:'吕',py:'lǚ',meaning:'吕氏春秋',desc:'吕不韦著《吕氏春秋》。吕布为三国无双猛将。雄才大略。',tags:['奇才','无双','雄略'] },
+  { char:'聂',py:'niè',meaning:'聂政侠风',desc:'聂政为战国四大刺客。聂小倩出自《聊斋》，清丽动人。',tags:['侠义','清丽','传奇'] },
+  { char:'穆',py:'mù',meaning:'穆如清风',desc:'《诗经》"吉甫作诵，穆如清风"。穆念慈为《射雕》深情侠女。',tags:['清风','深情','和畅'] },
+  { char:'沐',py:'mù',meaning:'如沐春风',desc:'沐英为明代开国名将。沐剑屏为《鹿鼎记》中天真烂漫的郡主。',tags:['润泽','天真','名将'] },
+  { char:'凌',py:'líng',meaning:'凌云意气',desc:'凌未风为《七剑下天山》天山七剑之首。意气凌云。',tags:['凌云','意气','天山'] },
+  { char:'祁',py:'qí',meaning:'祁连苍茫',desc:'《四世同堂》中祁家。祁连山横亘西北，深沉苍茫。',tags:['深沉','广大','苍茫'] },
+  { char:'鹿',py:'lù',meaning:'鹿鸣于野',desc:'《白鹿原》以白鹿两家命运写尽关中百年沧桑。',tags:['诗意','灵性','沧桑'] },
+  { char:'练',py:'liàn',meaning:'练达文章',desc:'练霓裳为《白发魔女传》女主，情深不寿，一夜白发。',tags:['练达','情深','传奇'] },
+  { char:'桂',py:'guì',meaning:'桂馥兰芳',desc:'桂仲明为《七剑下天山》七剑之一。桂花清香致远。',tags:['清香','高洁','致远'] },
+  { char:'铁',py:'tiě',meaning:'铁骨柔情',desc:'铁心兰为《绝代双骄》女主。铁中铮铮、刚柔并济。',tags:['刚毅','柔情','坚韧'] },
+  { char:'花',py:'huā',meaning:'花满楼台',desc:'花满楼为《陆小凤》中目盲心明之高手。花荣为水浒神箭手。',tags:['俊逸','明心','神箭'] },
+  { char:'燕',py:'yàn',meaning:'燕赵悲歌',desc:'燕青为水浒天巧星。燕赤霞为《聊斋》捉妖侠客。',tags:['灵巧','侠义','慷慨'] },
+  { char:'楚',py:'chǔ',meaning:'楚璧隋珍',desc:'楚留香为古龙笔下盗帅，风流倜傥。楚地多才俊。',tags:['风流','倜傥','珍宝'] },
+  { char:'姬',py:'jī',meaning:'瑶姬仙韵',desc:'姬冰雁为《楚留香》中冷艳高手。上古八大姓之一。',tags:['冷艳','高贵','古雅'] },
+];
+
+// ── 复姓库 ──
+const COMPOUND_SURNAMES = [
+  { char:'欧阳',py:'ōu yáng',meaning:'欧冶遗风',desc:'越国欧冶子铸剑，欧阳询书法。文采斐然，笔走龙蛇。',tags:['文采','书法','儒雅'] },
+  { char:'司马',py:'sī mǎ',meaning:'司牧天下',desc:'掌军政之官。司马迁著《史记》，究天人之际，通古今之变。',tags:['文武','胸怀','史笔'] },
+  { char:'上官',py:'shàng guān',meaning:'上善若水',desc:'《老子》"上善若水"。唐代上官仪、上官婉儿以诗文名世。',tags:['高洁','文雅','聪慧'] },
+  { char:'诸葛',py:'zhū gě',meaning:'鞠躬尽瘁',desc:'诸葛亮"出师一表真名世，千载谁堪伯仲间"。智慧与忠诚的化身。',tags:['智慧','谋略','忠诚'] },
+  { char:'慕容',py:'mù róng',meaning:'慕义怀仁',desc:'鲜卑望族。《晋书》"慕二仪之道，继三光之容"。',tags:['仁义','仰慕','光明'] },
+  { char:'令狐',py:'líng hú',meaning:'令德惟馨',desc:'令狐楚、令狐绹父子皆唐代文臣。《尚书》"黍稷非馨，明德惟馨"。',tags:['声名','品德','文华'] },
+  { char:'宇文',py:'yǔ wén',meaning:'器宇恢宏',desc:'北周皇族。宇文泰、宇文护开创基业。寓意志向恢宏、胸罗宇宙。',tags:['博大','开创','恢宏'] },
+  { char:'东方',py:'dōng fāng',meaning:'旭日东升',desc:'东方朔为汉武帝弄臣奇才，诙谐多智。寓意朝气勃发、智慧超群。',tags:['朝气','智慧','诙谐'] },
+  { char:'独孤',py:'dú gū',meaning:'卓尔不群',desc:'鲜卑贵族。独孤信三女皆为皇后。独孤求败乃武林传说。',tags:['独立','卓绝','自强'] },
+  { char:'公孙',py:'gōng sūn',meaning:'公子王孙',desc:'《史记》有公孙弘、公孙敖。源出公爵之孙，传承有序。',tags:['高贵','传承','荣耀'] },
+  { char:'尉迟',py:'yù chí',meaning:'赤胆忠心',desc:'尉迟恭为唐太宗麾下猛将，画像入凌烟阁，与秦琼共为门神。',tags:['忠诚','勇猛','护佑'] },
+  { char:'皇甫',py:'huáng fǔ',meaning:'皇甫英才',desc:'皇甫谧著《针灸甲乙经》。皇甫嵩、皇甫冉皆为俊杰。',tags:['才华','医学','渊博'] },
+  { char:'端木',py:'duān mù',meaning:'端方正直',desc:'端木赐字子贡，孔子高足，善于言辞与经商。儒商之祖。',tags:['端正','善言','儒商'] },
+  { char:'夏侯',py:'xià hóu',meaning:'夏鼎商彝',desc:'《史记》"夏侯氏，夏后氏之后"。夏代后裔，源远流长。',tags:['传承','厚重','远古'] },
+  { char:'闻人',py:'wén rén',meaning:'闻名遐迩',desc:'《风俗通》"少正卯，鲁之闻人也"，因以为氏。',tags:['声名','远播','知名'] },
+  { char:'澹台',py:'tán tái',meaning:'澹泊明志',desc:'澹台灭明为孔子弟子。《论语》"有澹台灭明者，行不由径"。',tags:['澹泊','正直','贤德'] },
+  { char:'公冶',py:'gōng yě',meaning:'公冶非罪',desc:'公冶长为孔子弟子，能通鸟语。虽陷囹圄而清白自证。',tags:['智慧','清白','贤德'] },
+  { char:'漆雕',py:'qī diāo',meaning:'漆雕成器',desc:'漆雕开为孔子弟子。《论语》"漆雕开仕"。雕琢成器。',tags:['雕琢','成器','儒雅'] },
+  { char:'百里',py:'bǎi lǐ',meaning:'百里之才',desc:'百里奚为秦穆公贤相。七十岁市井中被举，终成大业。',tags:['贤能','坚韧','大器晚成'] },
+  { char:'第五',py:'dì wǔ',meaning:'第五之名',desc:'汉代田氏分支，以次第为姓。第五伦为东汉名臣。',tags:['独特','名臣','古雅'] },
+  { char:'钟离',py:'zhōng lí',meaning:'钟灵毓秀',desc:'钟离意为汇聚灵气之地。钟离春为齐宣王后，以德才著称。',tags:['灵气','德才','汇聚'] },
+  { char:'万俟',py:'mò qí',meaning:'万俟雅言',desc:'鲜卑姓氏。万俟咏为宋代词人。万字开篇，气象不凡。',tags:['独特','气度','词才'] },
+  { char:'淳于',py:'chún yú',meaning:'淳风于礼',desc:'淳于髡为齐国谋士。《史记》"淳于髡仰天大笑"。',tags:['机智','辩才','淳厚'] },
+  // ── 小说中的复姓 ──
+  { char:'西门',py:'xī mén',meaning:'西门吹雪',desc:'古龙笔下剑神，白衣如雪，一剑西来。冷峻孤高的绝世剑客。',tags:['孤高','剑道','冷峻'] },
+];
+
+// ═══════════════════════════════════════════
+//  数据库：名字用字（约200个）
+// ═══════════════════════════════════════════
+const GIVEN_NAME_CHARS = [
+  // ── 男名 ──
+  { char:'伟',py:'wěi',meaning:'奇伟磅礴',desc:'《说文》"伟，奇也"。高大卓越。左思"伟哉造化之工"。寓意气宇轩昂、顶天立地。',tags:['高大','卓越','气魄'],gender:'male' },
+  { char:'强',py:'qiáng',meaning:'自强不息',desc:'《易经》"天行健，君子以自强不息"。强健有力、坚韧不拔。《礼记》"强而义"。',tags:['坚强','刚毅','不屈'],gender:'male' },
+  { char:'勇',py:'yǒng',meaning:'勇者不惧',desc:'《论语》"勇者不惧"。勇武果敢，不为威逼，不为利诱。知耻近乎勇。',tags:['勇敢','无畏','果敢'],gender:'male' },
+  { char:'军',py:'jūn',meaning:'仁义之师',desc:'《左传》"师众为军"。治军严明，用兵如神。孙子"兵者国之大事"。寓意纪律严明。',tags:['纪律','行动','严明'],gender:'male' },
+  { char:'磊',py:'lěi',meaning:'磊落光明',desc:'《文心雕龙》"磊落如琅玕"。光明磊落、心胸坦荡。司马相如"磊磊落落"。',tags:['坦荡','光明','正直'],gender:'male' },
+  { char:'涛',py:'tāo',meaning:'惊涛拍岸',desc:'苏轼"惊涛拍岸，卷起千堆雪"。曹植"惊涛汹涌"。磅礴大气，力挽狂澜。',tags:['汹涌','广阔','气势'],gender:'male' },
+  { char:'辉',py:'huī',meaning:'光辉灿烂',desc:'《说文》"辉，光也"。《诗经》"庭燎有辉"。光芒四射，前程灿烂。',tags:['光彩','辉煌','前途'],gender:'male' },
+  { char:'明',py:'míng',meaning:'明德惟馨',desc:'《大学》"大学之道，在明明德"。光明、明智、清明。日月为明，照临天下。',tags:['聪明','光明','明智'],gender:'neutral' },
+  { char:'浩',py:'hào',meaning:'浩然正气',desc:'《孟子》"我善养吾浩然之气"。广大无边、胸怀坦荡。范仲淹"浩浩汤汤，横无际涯"。',tags:['广阔','浩大','正气'],gender:'male' },
+  { char:'杰',py:'jié',meaning:'人杰地灵',desc:'《说文》"杰，傲也"，才过万人曰杰。王勃"物华天宝，龙光射牛斗之墟"。',tags:['杰出','卓越','才华'],gender:'neutral' },
+  { char:'峰',py:'fēng',meaning:'登峰造极',desc:'杜甫"会当凌绝顶，一览众山小"。山顶绝巅。寓意志存高远、出类拔萃。',tags:['高峰','远大','绝顶'],gender:'male' },
+  { char:'毅',py:'yì',meaning:'毅然决然',desc:'《论语》"士不可以不弘毅，任重而道远"。果决、坚毅。曾子"毅，强而能断也"。',tags:['坚毅','果决','刚强'],gender:'male' },
+  { char:'俊',py:'jùn',meaning:'俊才星驰',desc:'才智出众为俊。王勃"雄州雾列，俊采星驰"。才貌双全、超凡脱俗。',tags:['英俊','才智','非凡'],gender:'male' },
+  { char:'宇',py:'yǔ',meaning:'气宇轩昂',desc:'《淮南子》"四方上下谓之宇"。屋檐、空间、风度。《世说》"风宇条畅"。',tags:['宏大','宇宙','气度'],gender:'neutral' },
+  { char:'轩',py:'xuān',meaning:'轩轩韶举',desc:'《世说新语》"轩轩韶举"。高扬飞举。《诗经》"戎车既安，如轾如轩"。风度不凡。',tags:['气宇','高雅','轩昂'],gender:'male' },
+  { char:'铭',py:'míng',meaning:'铭心镂骨',desc:'《礼记》"铭者，自名也"。镌刻铭记。陆游"王师北定中原日，家祭无忘告乃翁"。',tags:['铭记','深刻','专注'],gender:'neutral' },
+  { char:'哲',py:'zhé',meaning:'知人则哲',desc:'《尚书》"知人则哲，能官人"。《诗经》"世有哲王"。聪明智慧、明察事理。',tags:['智慧','哲理','睿智'],gender:'neutral' },
+  { char:'瀚',py:'hàn',meaning:'瀚海阑干',desc:'岑参"瀚海阑干百丈冰"。浩瀚无垠。寓意学识如瀚海、胸襟似长空。',tags:['渊博','浩瀚','无垠'],gender:'male' },
+  { char:'博',py:'bó',meaning:'博古通今',desc:'《论语》"博我以文，约我以礼"。广博、渊博。《中庸》"博学之，审问之"。',tags:['博学','渊博','广博'],gender:'neutral' },
+  { char:'宸',py:'chén',meaning:'宸极之尊',desc:'《说文》"宸，屋宇也"，帝王所居。又为北极星。《论语》"为政以德，譬如北辰"。',tags:['尊贵','引领','帝王'],gender:'male' },
+  { char:'睿',py:'ruì',meaning:'睿哲文明',desc:'《尚书》"睿哲文明，温恭允塞"。深明事理、通达智慧。帝王谥号多用睿字。',tags:['智慧','明察','通达'],gender:'neutral' },
+  { char:'泽',py:'zé',meaning:'泽被苍生',desc:'《易经》"泽无水，困"。水聚为泽，润物无声。《尚书》"道洽政治，泽润生民"。',tags:['恩泽','润泽','仁爱'],gender:'neutral' },
+  { char:'凯',py:'kǎi',meaning:'凯风自南',desc:'《诗经》"凯风自南，吹彼棘心"。和乐、胜利。《史记》"凯旋而归"。',tags:['胜利','凯旋','和乐'],gender:'male' },
+  { char:'霖',py:'lín',meaning:'甘霖普降',desc:'《尚书》"若岁大旱，用汝作霖雨"。久旱之甘霖。寓意恩泽广被、及时救助。',tags:['恩泽','滋润','及时'],gender:'neutral' },
+  { char:'彦',py:'yàn',meaning:'俊彦之才',desc:'《诗经》"邦之彦兮"。《尔雅》"美士为彦"。有才有德之士，邦国之光。',tags:['才德','贤良','邦彦'],gender:'male' },
+  { char:'卓',py:'zhuó',meaning:'卓尔不群',desc:'《汉书》"卓尔不群"。高超、特立。王充"卓然自立"。超然物外、出类拔萃。',tags:['卓越','超凡','杰出'],gender:'neutral' },
+  { char:'邦',py:'bāng',meaning:'安邦定国',desc:'《诗经》"周虽旧邦，其命维新"。《尚书》"民惟邦本，本固邦宁"。',tags:['治国','天下','宏伟'],gender:'male' },
+  { char:'恒',py:'héng',meaning:'持之以恒',desc:'《易经》"恒，久也"。《论语》"得见有恒者，斯可矣"。持之不懈，水滴石穿。',tags:['持久','坚持','恒心'],gender:'neutral' },
+  // ── 女名 ──
+  { char:'芳',py:'fāng',meaning:'芳华绝代',desc:'《楚辞》"芳与泽其杂糅兮"。屈原以芳草喻美德。《古诗》"芳草萋萋鹦鹉洲"。',tags:['芬芳','美好','动人'],gender:'female' },
+  { char:'婷',py:'tíng',meaning:'婷婷玉立',desc:'《集韵》"婷，好也"。体态优美。娉婷袅娜，温文尔雅。大家闺秀之风。',tags:['优美','优雅','娉婷'],gender:'female' },
+  { char:'静',py:'jìng',meaning:'静水流深',desc:'《大学》"知止而后有定，定而后能静"。诸葛亮"非宁静无以致远"。',tags:['宁静','智慧','优雅'],gender:'female' },
+  { char:'丽',py:'lì',meaning:'丽质天成',desc:'《诗经》"有女同车，颜如舜华"。美丽、漂亮。白居易"天生丽质难自弃"。',tags:['美丽','漂亮','天生'],gender:'female' },
+  { char:'娟',py:'juān',meaning:'娟好静秀',desc:'《说文》"娟，婵娟也"。美好秀丽。杜牧"楚腰纤细掌中轻"之秀丽。',tags:['娟秀','美丽','温婉'],gender:'female' },
+  { char:'雪',py:'xuě',meaning:'冰清雪莹',desc:'《诗经》"北风其凉，雨雪其雱"。洁白纯净，一尘不染。柳宗元"孤舟蓑笠翁，独钓寒江雪"。',tags:['纯洁','洁白','聪慧'],gender:'female' },
+  { char:'燕',py:'yàn',meaning:'燕语呢喃',desc:'刘禹锡"旧时王谢堂前燕，飞入寻常百姓家"。报春之鸟，轻盈优美。',tags:['灵动','希望','轻盈'],gender:'female' },
+  { char:'玲',py:'líng',meaning:'玲珑骰子',desc:'温庭筠"玲珑骰子安红豆，入骨相思知不知"。玉声清脆、精巧玲珑。',tags:['灵巧','精致','清脆'],gender:'female' },
+  { char:'梅',py:'méi',meaning:'暗香疏影',desc:'林逋"疏影横斜水清浅，暗香浮动月黄昏"。傲雪凌霜之花，岁寒三友之首。',tags:['高洁','坚韧','独立'],gender:'female' },
+  { char:'慧',py:'huì',meaning:'慧质兰心',desc:'《说文》"慧，儇也"，聪明智慧。佛家"定慧双修"。冰雪聪明、玲珑剔透。',tags:['聪慧','智慧','灵巧'],gender:'female' },
+  { char:'敏',py:'mǐn',meaning:'敏而好学',desc:'《论语》"敏而好学，不耻下问"。《说文》"敏，疾也"。思维敏捷、行动迅速。',tags:['敏捷','聪敏','好学'],gender:'neutral' },
+  { char:'洁',py:'jié',meaning:'冰清玉洁',desc:'《楚辞》"举世皆浊我独清，众人皆醉我独醒"。洁净纯粹，不受污染。',tags:['纯洁','高洁','干净'],gender:'female' },
+  { char:'雯',py:'wén',meaning:'云兴霞蔚',desc:'《广韵》"雯，云文"。云彩之花纹变幻。如雯华若锦、绚烂多姿。',tags:['绚丽','多彩','云霞'],gender:'female' },
+  { char:'琳',py:'lín',meaning:'琳琅触目',desc:'《说文》"琳，美玉也"。《世说》"琳琅满目"。美玉琳琅，光彩夺目。',tags:['珍贵','美玉','光彩'],gender:'female' },
+  { char:'瑶',py:'yáo',meaning:'瑶台琼室',desc:'《说文》"瑶，玉之美者"。《楚辞》"望瑶台之偃蹇兮"。仙境瑶池，天上人间。',tags:['珍贵','美好','仙境'],gender:'female' },
+  { char:'蓉',py:'róng',meaning:'清水芙蓉',desc:'李白"清水出芙蓉，天然去雕饰"。《楚辞》"芙蓉始发，杂芰荷些"。出淤泥不染。',tags:['高洁','美丽','清雅'],gender:'female' },
+  { char:'萱',py:'xuān',meaning:'萱草忘忧',desc:'《诗经》"焉得谖草，言树之背"。谖草即萱草，又名忘忧草。嵇康"合欢蠲忿，萱草忘忧"。',tags:['快乐','无忧','温暖'],gender:'female' },
+  { char:'婉',py:'wǎn',meaning:'婉如清扬',desc:'《诗经》"有美一人，婉如清扬"。《说文》"婉，顺也"。温柔婉约，和顺可亲。',tags:['温柔','婉约','柔和'],gender:'female' },
+  { char:'馨',py:'xīn',meaning:'德艺双馨',desc:'《尚书》"黍稷非馨，明德惟馨"。香气远播，德行芬芳。刘禹锡"斯是陋室，惟吾德馨"。',tags:['香气','德行','芬芳'],gender:'female' },
+  { char:'悦',py:'yuè',meaning:'赏心悦目',desc:'《孟子》"悦亲有道"。《诗经》"既见君子，云胡不悦"。喜乐欢愉，令人见而心喜。',tags:['快乐','喜悦','欢愉'],gender:'neutral' },
+  { char:'妍',py:'yán',meaning:'妍姿艳质',desc:'《说文》"妍，技也"，一曰美好。李白"丹青能令丑者妍"。美丽多姿。',tags:['美丽','妍丽','多姿'],gender:'female' },
+  { char:'菲',py:'fēi',meaning:'芳菲满园',desc:'《楚辞》"芳菲菲兮满堂"。花草茂盛芬芳。韩愈"草木明菲"。生机盎然。',tags:['芬芳','茂盛','生机'],gender:'female' },
+  { char:'秀',py:'xiù',meaning:'秀外慧中',desc:'《说文》"秀，出也"。优异出众。韩愈"后进之秀"。秀外慧中、才貌兼备。',tags:['秀美','优秀','出众'],gender:'neutral' },
+  { char:'兰',py:'lán',meaning:'空谷幽兰',desc:'《孔子家语》"芝兰生于深林，不以无人而不芳"。花中四君子之一，香远益清。',tags:['高雅','纯洁','君子'],gender:'female' },
+  { char:'莹',py:'yíng',meaning:'明珠莹莹',desc:'《说文》"莹，玉色"。光洁透明若玉。韩愈"清莹秀澈"。',tags:['纯净','光洁','明澈'],gender:'female' },
+  { char:'珠',py:'zhū',meaning:'掌上明珠',desc:'《说文》"珠，蚌之阴精"。珍珠圆润而珍贵。杜甫"掌上明珠"喻珍爱。',tags:['珍贵','圆润','美好'],gender:'female' },
+  { char:'霞',py:'xiá',meaning:'云蒸霞蔚',desc:'王勃"落霞与孤鹜齐飞，秋水共长天一色"。朝霞灿烂，前程似锦。',tags:['灿烂','美丽','辉煌'],gender:'female' },
+  // ── 中性佳字 ──
+  { char:'文',py:'wén',meaning:'文心雕龙',desc:'《文心雕龙》"文之为德也大矣"。孔子"言之无文，行而不远"。华而有实。',tags:['文采','才华','儒雅'],gender:'neutral' },
+  { char:'雅',py:'yǎ',meaning:'雅人深致',desc:'《诗经》大雅小雅。《世说》"雅人深致"。高雅的、规范的。温文尔雅、气质如兰。',tags:['高雅','优雅','文雅'],gender:'neutral' },
+  { char:'宁',py:'níng',meaning:'宁静致远',desc:'诸葛亮"非宁静无以致远"。《诗经》"丧乱既平，既安且宁"。平和安详。',tags:['安宁','平和','从容'],gender:'neutral' },
+  { char:'安',py:'ān',meaning:'安之若素',desc:'《论语》"既来之，则安之"。苏洵"泰山崩于前而色不变"。从容宁静。',tags:['平安','安定','平和'],gender:'neutral' },
+  { char:'思',py:'sī',meaning:'思接千载',desc:'《文心雕龙》"思接千载，视通万里"。思考、思念。《论语》"学而不思则罔"。',tags:['思考','周全','深邃'],gender:'neutral' },
+  { char:'远',py:'yuǎn',meaning:'远见卓识',desc:'《论语》"人无远虑，必有近忧"。诸葛亮"志当存高远"。高瞻远瞩。',tags:['远大','远见','志向'],gender:'neutral' },
+  { char:'晨',py:'chén',meaning:'晨光熹微',desc:'陶渊明"晨兴理荒秽，带月荷锄归"。一日之计在于晨，朝气勃发。',tags:['朝气','希望','清新'],gender:'neutral' },
+  { char:'曦',py:'xī',meaning:'晨曦初露',desc:'《说文》"曦，日色也"。早晨阳光，温和而不烈。带来光明和温暖。',tags:['光明','温暖','希望'],gender:'neutral' },
+  { char:'雨',py:'yǔ',meaning:'润物无声',desc:'杜甫"好雨知时节，当春乃发生。随风潜入夜，润物细无声"。温柔滋养。',tags:['润泽','恩惠','柔和'],gender:'neutral' },
+  { char:'桐',py:'tóng',meaning:'梧桐栖凤',desc:'《诗经》"凤凰鸣矣，于彼高冈。梧桐生矣，于彼朝阳"。良禽择木，吉祥之兆。',tags:['高贵','吉祥','良木'],gender:'neutral' },
+  { char:'涵',py:'hán',meaning:'海涵地负',desc:'韩愈"海涵地负"。包容广大、内涵深厚。《中庸》"万物并育而不相害"。',tags:['包容','涵养','深厚'],gender:'neutral' },
+  { char:'欣',py:'xīn',meaning:'欣欣向荣',desc:'陶渊明"木欣欣以向荣，泉涓涓而始流"。欣喜、蓬勃。《楚辞》"君欣欣兮乐康"。',tags:['快乐','欣喜','向荣'],gender:'neutral' },
+  { char:'然',py:'rán',meaning:'泰然处之',desc:'《庄子》"安时而处顺"。顺其自然、从容不迫。《老子》"道法自然"。',tags:['自然','从容','自在'],gender:'neutral' },
+  { char:'若',py:'ruò',meaning:'上善若水',desc:'《老子》"上善若水，水善利万物而不争"。如、似，水之柔德。',tags:['柔和','包容','温婉'],gender:'female' },
+  { char:'清',py:'qīng',meaning:'清正廉明',desc:'《楚辞》"举世皆浊我独清"。李白"清水出芙蓉"。《易经》"清明在躬"。',tags:['清澈','纯净','清正'],gender:'neutral' },
+  { char:'云',py:'yún',meaning:'云淡风轻',desc:'陶渊明"云无心以出岫"。白居易"云自无心水自闲"。高远洒脱、不为物累。',tags:['高远','洒脱','自在'],gender:'neutral' },
+  { char:'志',py:'zhì',meaning:'志在千里',desc:'《论语》"三军可夺帅也，匹夫不可夺志也"。曹操"老骥伏枥，志在千里"。',tags:['志向','目标','坚定'],gender:'male' },
+  { char:'德',py:'dé',meaning:'厚德载物',desc:'《易经》"地势坤，君子以厚德载物"。《大学》"德者本也"。立身之本。',tags:['品德','高尚','厚道'],gender:'neutral' },
+  { char:'正',py:'zhèng',meaning:'正大光明',desc:'《论语》"政者，正也"。《大学》"正心诚意"。文天祥《正气歌》"天地有正气"。',tags:['正直','端正','刚正'],gender:'male' },
+  { char:'诚',py:'chéng',meaning:'精诚所至',desc:'《中庸》"诚者，天之道也；诚之者，人之道也"。《后汉书》"精诚所至，金石为开"。',tags:['诚信','真诚','可靠'],gender:'neutral' },
+  { char:'瑞',py:'ruì',meaning:'瑞气祥云',desc:'《说文》"瑞，以玉为信也"。祥瑞、吉兆。《论衡》"瑞物皆起和气而生"。',tags:['祥瑞','吉祥','好运'],gender:'neutral' },
+  { char:'嘉',py:'jiā',meaning:'嘉言懿行',desc:'《诗经》"我有嘉宾，鼓瑟吹笙"。《尚书》"嘉言罔攸伏"。美好、值得赞美。',tags:['美好','嘉奖','善行'],gender:'neutral' },
+  { char:'乐',py:'lè',meaning:'知者乐水',desc:'《论语》"知者乐水，仁者乐山"。范仲淹"后天下之乐而乐"。乐观豁达。',tags:['快乐','乐观','豁达'],gender:'neutral' },
+  { char:'天',py:'tiān',meaning:'天道酬勤',desc:'《易经》"天行健，君子以自强不息"。《尚书》"天视自我民视"。辽阔高远。',tags:['广阔','天道','高远'],gender:'male' },
+  { char:'逸',py:'yì',meaning:'超逸绝尘',desc:'《世说新语》"飘逸有凌云之志"。潇洒自在、超凡脱俗。陶渊明之隐逸。',tags:['潇洒','超凡','自在'],gender:'neutral' },
+  { char:'舒',py:'shū',meaning:'云舒霞卷',desc:'《说文》"舒，伸也"。舒展、从容。张耒"风舒云卷"之自在。从容不迫。',tags:['舒适','从容','自在'],gender:'neutral' },
+  { char:'畅',py:'chàng',meaning:'惠风和畅',desc:'王羲之"天朗气清，惠风和畅"。通畅无阻、心旷神怡。李白"长风破浪会有时"。',tags:['通畅','顺遂','畅快'],gender:'neutral' },
+  { char:'书',py:'shū',meaning:'书通二酉',desc:'杜甫"读书破万卷，下笔如有神"。《礼记》"玉不琢，不成器；人不学，不知道"。',tags:['书香','学识','文雅'],gender:'neutral' },
+  { char:'诗',py:'shī',meaning:'诗以言志',desc:'《尚书》"诗言志，歌永言"。白居易"文章合为时而著，歌诗合为事而作"。',tags:['诗情','才情','浪漫'],gender:'neutral' },
+  { char:'语',py:'yǔ',meaning:'妙语连珠',desc:'《论语》记载孔子之言。《诗经》"笑语卒获"。善于言辞、妙语如珠。',tags:['表达','动人','妙语'],gender:'female' },
+  { char:'知',py:'zhī',meaning:'知行合一',desc:'《论语》"知之为知之，不知为不知，是知也"。王阳明"知行合一"。真知灼见。',tags:['知识','通达','明智'],gender:'neutral' },
+  { char:'行',py:'xíng',meaning:'行胜于言',desc:'《荀子》"不积跬步，无以至千里"。《易经》"天行健"。身体力行。',tags:['行动','实践','力行'],gender:'male' },
+  { char:'健',py:'jiàn',meaning:'天行健',desc:'《易经》"天行健，君子以自强不息"。身强体健、刚健有为。《楚辞》"年既老而不衰"。',tags:['健康','强健','活力'],gender:'male' },
+  { char:'景',py:'jǐng',meaning:'高山仰止',desc:'《诗经》"高山仰止，景行行止"。《说文》"景，光也"。风景、光景、景仰。',tags:['美景','前程','景仰'],gender:'neutral' },
+  { char:'春',py:'chūn',meaning:'春风化雨',desc:'《礼记》"仲春之月"。春天万物复苏。孟郊"春风得意马蹄疾，一日看尽长安花"。',tags:['生机','春天','希望'],gender:'neutral' },
+  { char:'秋',py:'qiū',meaning:'春华秋实',desc:'《诗经》"秋日凄凄，百卉具腓"。《三国志》"春华秋实"。收获丰厚。',tags:['收获','丰盈','成熟'],gender:'neutral' },
+  { char:'翰',py:'hàn',meaning:'翰林风月',desc:'《说文》"翰，天鸡赤羽也"。引申为笔墨、文章。《文心雕龙》"翰飞戾天"。',tags:['文采','才华','笔墨'],gender:'male' },
+  { char:'墨',py:'mò',meaning:'墨韵书香',desc:'《说文》"墨，书墨也"。王羲之临池学书，池水尽墨。满腹诗书气自华。',tags:['书香','文墨','学识'],gender:'neutral' },
+  { char:'琴',py:'qín',meaning:'琴心剑胆',desc:'《诗经》"琴瑟在御，莫不静好"。伯牙子期高山流水。《礼记》"士无故不撤琴瑟"。',tags:['艺术','才情','雅致'],gender:'female' },
+  { char:'竹',py:'zhú',meaning:'虚怀若谷',desc:'苏轼"宁可食无肉，不可居无竹"。竹有节而中空。虚心有节，清雅高洁。',tags:['高节','虚心','清雅'],gender:'neutral' },
+  { char:'松',py:'sōng',meaning:'松柏后凋',desc:'《论语》"岁寒，然后知松柏之后凋也"。坚毅不屈，四季常青。',tags:['坚韧','长青','不屈'],gender:'male' },
+  { char:'海',py:'hǎi',meaning:'海纳百川',desc:'《庄子》"天下之水，莫大于海"。林则徐"海纳百川，有容乃大"。',tags:['浩瀚','包容','广阔'],gender:'neutral' },
+  { char:'鹏',py:'péng',meaning:'鹏程万里',desc:'《庄子》"鹏之徙于南冥也，水击三千里，抟扶摇而上者九万里"。志在四方。',tags:['高远','前程','宏大'],gender:'male' },
+  { char:'飞',py:'fēi',meaning:'飞龙在天',desc:'《易经》"飞龙在天，利见大人"。李白"大鹏一日同风起，扶摇直上九万里"。',tags:['腾飞','向上','进取'],gender:'male' },
+  { char:'阳',py:'yáng',meaning:'阳春白雪',desc:'《诗经》"春日载阳"。《易经》"一阴一阳之谓道"。阳光明媚、积极向上。',tags:['阳光','积极','温暖'],gender:'neutral' },
+  { char:'月',py:'yuè',meaning:'月朗风清',desc:'张若虚"春江潮水连海平，海上明月共潮生"。皎洁如水，温柔宁静。',tags:['皎洁','优雅','明亮'],gender:'female' },
+  { char:'玉',py:'yù',meaning:'温润如玉',desc:'《诗经》"有匪君子，如切如磋，如琢如磨"。《礼记》"君子比德于玉"。五德兼备。',tags:['纯洁','高贵','温润'],gender:'neutral' },
+  { char:'瑾',py:'jǐn',meaning:'瑾瑜在握',desc:'《说文》"瑾，瑾瑜，美玉也"。《楚辞》"怀瑾握瑜"。怀才如玉，待价而沽。',tags:['美玉','温润','高尚'],gender:'neutral' },
+  { char:'华',py:'huá',meaning:'风华正茂',desc:'《诗经》"桃之夭夭，灼灼其华"。光华、才华、青春。《卿云歌》"日月光华，旦复旦兮"。',tags:['光华','华丽','卓越'],gender:'neutral' },
+  { char:'信',py:'xìn',meaning:'信及豚鱼',desc:'《论语》"人而无信，不知其可也"。《易经》"信及豚鱼"。言而有信、天下信服。',tags:['信用','信义','信赖'],gender:'neutral' },
+  { char:'仁',py:'rén',meaning:'仁者无敌',desc:'《论语》"仁者爱人"。孔子思想核心。仁政爱民。《孟子》"仁者无敌"。',tags:['仁爱','仁慈','善良'],gender:'neutral' },
+  { char:'义',py:'yì',meaning:'义薄云天',desc:'《孟子》"舍生取义"。关羽义薄云天。苏轼"忠义凛然"。正道直行。',tags:['正义','情义','气概'],gender:'male' },
+  { char:'智',py:'zhì',meaning:'智圆行方',desc:'《淮南子》"智欲圆而行欲方"。足智多谋而行为方正。诸葛亮智慧的化身。',tags:['智慧','聪明','谋略'],gender:'neutral' },
+  { char:'星',py:'xīng',meaning:'灿若星辰',desc:'《诗经》"明星有烂"。《楚辞》"青云衣兮白霓裳，举长矢兮射天狼"。星光璀璨。',tags:['闪耀','璀璨','出众'],gender:'neutral' },
+  { char:'子',py:'zǐ',meaning:'谦谦君子',desc:'《论语》中尊称。老子、孔子、孟子皆用子。《诗经》"青青子衿，悠悠我心"。',tags:['君子','高尚','德行'],gender:'male' },
+
+  // ── 生僻雅字（小众而精妙） ──
+  { char:'珩',py:'héng',meaning:'佩玉之珩',desc:'《说文》"珩，佩上玉也"。组玉佩最上端的横玉。《诗经》"有玱珩声"之雅韵。',tags:['美玉','高贵','雅音'],gender:'neutral' },
+  { char:'旻',py:'mín',meaning:'旻天清朗',desc:'《尔雅》"秋为旻天"。秋季天空，明净高远。王粲"旻天兮清朗"。',tags:['高远','秋意','明净'],gender:'neutral' },
+  { char:'彧',py:'yù',meaning:'文采彧彧',desc:'《诗经》"彧彧其文"。文采茂盛之意。曹操谋士荀彧之名，才华横溢。',tags:['文采','茂盛','才华'],gender:'male' },
+  { char:'昶',py:'chǎng',meaning:'日永为昶',desc:'《说文》"昶，日长也"。白日悠长、光明舒朗。陆机"昶哉清晖"。',tags:['光明','舒展','悠长'],gender:'neutral' },
+  { char:'晞',py:'xī',meaning:'朝露未晞',desc:'《诗经》"蒹葭萋萋，白露未晞"。清晨阳光晒干露水。希望与新生。',tags:['清晨','希望','清新'],gender:'female' },
+  { char:'燊',py:'shēn',meaning:'燊燊其华',desc:'《说文》"燊，盛貌"。火焰旺盛炽烈。三火叠字，寓意事业红火、家族兴旺。',tags:['旺盛','炽烈','兴旺'],gender:'male' },
+  { char:'垚',py:'yáo',meaning:'峻极于垚',desc:'三土叠字，山势高耸之貌。《说文》"垚，土高也"。寓意厚重沉稳、根基深厚。',tags:['高耸','厚重','根基'],gender:'male' },
+  { char:'淼',py:'miǎo',meaning:'烟波浩淼',desc:'三水叠字，水势浩大无垠。孟浩然"淼漫烟波阔"。胸怀若海、深不可测。',tags:['浩瀚','深邃','无垠'],gender:'neutral' },
+  { char:'焱',py:'yàn',meaning:'焱火冲天',desc:'三火叠字，火花飞溅、光耀四方。扬雄《羽猎赋》"焱焱炎炎"。',tags:['光耀','飞腾','热烈'],gender:'male' },
+  { char:'昕',py:'xīn',meaning:'昕旦初明',desc:'《说文》"昕，旦明也"。黎明破晓时分。旭日将升、万物初醒。',tags:['黎明','希望','崭新'],gender:'neutral' },
+  { char:'昱',py:'yù',meaning:'昱昱其曜',desc:'《说文》"昱，明日也"。日光照耀、光辉灿烂。范仲淹"昱乎如日之升"。',tags:['光辉','照耀','明亮'],gender:'neutral' },
+  { char:'昀',py:'yún',meaning:'春日昀昀',desc:'《玉篇》"昀，日光也"。温和的日光。纪昀（纪晓岚）用此字，才学渊博。',tags:['日光','温和','才学'],gender:'neutral' },
+  { char:'恪',py:'kè',meaning:'恪勤匪懈',desc:'《诗经》"恪恭于朝夕"。《尚书》"恪慎克孝"。恭敬谨慎、敬业不怠。',tags:['恭敬','审慎','敬业'],gender:'male' },
+  { char:'洵',py:'xún',meaning:'洵美且异',desc:'《诗经》"自牧归荑，洵美且异"。《尔雅》"洵，信也"。确实美好、真诚不虚。',tags:['真诚','美好','确信'],gender:'neutral' },
+  { char:'泠',py:'líng',meaning:'泠泠清音',desc:'《说文》"泠，水声也"。水声清越。刘禹锡"清泠由本性"。清雅脱俗。',tags:['清越','雅致','脱俗'],gender:'female' },
+  { char:'漪',py:'yī',meaning:'涟漪微动',desc:'《诗经》"河水清且涟漪"。水面微波。欧阳修"风微烟淡涟漪起"。温柔灵动。',tags:['温柔','灵动','微波'],gender:'female' },
+  { char:'沁',py:'qìn',meaning:'沁人心脾',desc:'《说文》"沁，水名"。引申为渗透、浸润。王国维"沁人心脾"之妙境。',tags:['浸润','清新','深入'],gender:'neutral' },
+  { char:'芷',py:'zhǐ',meaning:'沅芷澧兰',desc:'《楚辞》"沅有芷兮澧有兰"。香草白芷，芬芳清雅。屈子以香草喻美人君子。',tags:['芬芳','清雅','香草'],gender:'female' },
+  { char:'芃',py:'péng',meaning:'芃芃其麦',desc:'《诗经》"芃芃其麦"。《说文》"芃，草盛也"。草木繁茂、生机勃勃。',tags:['繁茂','生机','蓬勃'],gender:'neutral' },
+  { char:'蘅',py:'héng',meaning:'杜蘅芳芷',desc:'《楚辞》"杂杜衡与芳芷"。香草杜蘅，香气清幽。《山海经》有载。',tags:['幽香','清逸','隐逸'],gender:'female' },
+  { char:'筠',py:'yún',meaning:'绿筠含箨',desc:'竹皮青翠为筠。白居易"绿筠遗粉箨"。竹之别名，清雅有节。',tags:['青竹','气节','清雅'],gender:'neutral' },
+  { char:'筱',py:'xiǎo',meaning:'幽筱摇风',desc:'《说文》"筱，箭属，小竹也"。细竹摇曳。谢灵运"幽筱傍岩生"。清秀纤细。',tags:['清秀','纤细','灵动'],gender:'female' },
+  { char:'箬',py:'ruò',meaning:'青箬笠笠',desc:'箬竹叶，可制笠帽。张志和"青箬笠，绿蓑衣"。渔樵隐逸之风。',tags:['隐逸','自然','淡泊'],gender:'neutral' },
+  { char:'璇',py:'xuán',meaning:'璇玑玉衡',desc:'《尚书》"在璇玑玉衡，以齐七政"。美玉、又指北斗魁星。星辰之美。',tags:['星辰','美玉','珍贵'],gender:'female' },
+  { char:'璨',py:'càn',meaning:'璨若星河',desc:'《说文》"璨，玉光也"。玉石光彩夺目。张衡"璨兮其光"。绚烂璀璨。',tags:['绚烂','光彩','夺目'],gender:'neutral' },
+  { char:'璐',py:'lù',meaning:'宝璐琼琚',desc:'《说文》"璐，玉也"。《楚辞》"被明月兮佩宝璐"。美玉华贵而不炫目。',tags:['华贵','美玉','内敛'],gender:'female' },
+  { char:'骁',py:'xiāo',meaning:'骁腾善战',desc:'《说文》"骁，良马也"。勇猛矫健。颜延之"骁锐百万"。英姿飒爽。',tags:['勇猛','矫健','英姿'],gender:'male' },
+  { char:'骥',py:'jì',meaning:'骐骥一跃',desc:'《荀子》"骐骥一跃，不能十步"。千里马。《离骚》"乘骐骥以驰骋兮"。',tags:['千里','卓越','驰骋'],gender:'male' },
+  { char:'鸾',py:'luán',meaning:'鸾凤和鸣',desc:'《说文》"鸾，赤神灵之精也"。凤凰一类神鸟。张衡"鸾鸟轩翥"。',tags:['祥瑞','高贵','和谐'],gender:'female' },
+  { char:'鹤',py:'hè',meaning:'鹤鸣九皋',desc:'《诗经》"鹤鸣于九皋，声闻于天"。仙鹤长寿高雅。林逋"梅妻鹤子"。',tags:['长寿','高雅','仙逸'],gender:'neutral' },
+  { char:'霁',py:'jì',meaning:'光风霁月',desc:'雨过天晴为霁。黄庭坚"光风霁月"。明净晴朗、胸襟洒脱。',tags:['晴朗','洒脱','明净'],gender:'neutral' },
+  { char:'霈',py:'pèi',meaning:'甘霖霶霈',desc:'《玉篇》"霈，大雨也"。恩泽广施。柳宗元"霈泽斯降"。天降甘霖。',tags:['恩泽','浩大','及时'],gender:'neutral' },
+  { char:'煦',py:'xù',meaning:'煦日临照',desc:'《说文》"煦，烝也。一曰温润也"。春日暖阳。柳宗元"煦然而春"。温和仁爱。',tags:['温暖','仁爱','春日'],gender:'neutral' },
+  { char:'曜',py:'yào',meaning:'光曜四海',desc:'《诗经》"日出有曜"。光芒照耀。日月星辰之光。七曜为日月五星。',tags:['光芒','照耀','辉煌'],gender:'male' },
+  { char:'胤',py:'yìn',meaning:'克昌厥胤',desc:'《诗经》"克昌厥后"。子孙相承、后继有人。赵匡胤用此字，开创基业。',tags:['传承','后继','开拓'],gender:'male' },
+  { char:'甯',py:'níng',meaning:'甯静致远',desc:'《说文》"甯，安也"。同"宁"而更古雅。愿世道甯静、人心安和。',tags:['安宁','古雅','平和'],gender:'neutral' },
+  { char:'羿',py:'yì',meaning:'后羿射日',desc:'后羿为上古神射手。《淮南子》"羿射九日"。英武绝伦、救民水火。',tags:['英武','神射','救世'],gender:'male' },
+  { char:'晟',py:'shèng',meaning:'晟明昌炽',desc:'《集韵》"晟，明也"。光明昌盛。唐有李适之"饮中八仙"之晟。',tags:['光明','昌盛','兴旺'],gender:'male' },
+  { char:'晔',py:'yè',meaning:'晔晔其华',desc:'《后汉书》"晔晔乎其有文章"。光辉灿烂。才华横溢、光芒四射。',tags:['光辉','才华','灿烂'],gender:'neutral' },
+  { char:'晏',py:'yàn',meaning:'海晏河清',desc:'《汉书》"海内晏如"。天下太平。晏殊为宋词大家，"无可奈何花落去"。',tags:['太平','安和','文雅'],gender:'neutral' },
+  { char:'晏',py:'yàn',meaning:'言笑晏晏',desc:'《诗经》"言笑晏晏，信誓旦旦"。温柔和悦。岁月静好、举案齐眉。',tags:['温柔','和悦','静好'],gender:'female' },
+  { char:'澜',py:'lán',meaning:'波澜不惊',desc:'范仲淹"至若春和景明，波澜不惊"。水面微澜。胸怀博大而心定如水。',tags:['壮阔','定力','博雅'],gender:'neutral' },
+  { char:'浔',py:'xún',meaning:'江浔水畔',desc:'《说文》"浔，旁深也"。江边水深处。张若虚"浔阳江头夜送客"。',tags:['深远','江畔','诗意'],gender:'neutral' },
+  { char:'沅',py:'yuán',meaning:'沅有芷兮',desc:'《楚辞》"沅有芷兮澧有兰"。沅水清澈，芷草芬芳。屈子辞赋中的水与香。',tags:['清流','芬芳','楚韵'],gender:'female' },
+  { char:'薇',py:'wēi',meaning:'采薇山阿',desc:'《诗经》"采薇采薇，薇亦作止"。伯夷叔齐隐于首阳山采薇而食。高洁隐逸。',tags:['高洁','隐逸','清雅'],gender:'female' },
+  { char:'箫',py:'xiāo',meaning:'凤箫声动',desc:'辛弃疾"凤箫声动，玉壶光转"。箫声清幽悠远。李白"箫声咽，秦娥梦断秦楼月"。',tags:['清幽','悠远','艺术'],gender:'neutral' },
+  { char:'璟',py:'jǐng',meaning:'玉璟清辉',desc:'《集韵》"璟，玉光也"。玉石的光辉温润而不灼目，恰如君子内敛光华。',tags:['温润','内敛','光华'],gender:'neutral' },
+  // ── 扩展生僻雅字 ──
+  { char:'仝',py:'tóng',meaning:'仝心同德',desc:'同"同"的古字。《说文》"仝，同古文"。心意相通、同心协力。',tags:['同心','古雅','和谐'],gender:'neutral' },
+  { char:'彣',py:'wén',meaning:'彣彣其文',desc:'《集韵》"彣，文采也"。文采斐然、华而有实。比"文"更见古意。',tags:['文采','古雅','华美'],gender:'neutral' },
+  { char:'昤',py:'líng',meaning:'昤昤曙光',desc:'《玉篇》"昤，明也"。日光清明、晨曦初透。',tags:['光明','晨曦','清明'],gender:'neutral' },
+  { char:'晢',py:'zhé',meaning:'明晢如星',desc:'《说文》"晢，昭晢，明也"。《诗经》"明星有晢"。星光璀璨。',tags:['星光','明亮','璀璨'],gender:'neutral' },
+  { char:'暶',py:'xuán',meaning:'暶光流照',desc:'《集韵》"暶，明也"。日光流转照耀。温和而持久的光明。',tags:['光明','温和','流转'],gender:'female' },
+  { char:'杺',py:'xīn',meaning:'杺木含春',desc:'《说文》"杺，木名"。一种香木，其心芳香。外朴内秀。',tags:['内秀','芳香','温润'],gender:'female' },
+  { char:'栯',py:'yǒu',meaning:'栯木奇珍',desc:'《山海经》"太室之山，有木焉，叶状如梨而赤理，其名曰栯木"。珍奇之木。',tags:['珍奇','独特','古朴'],gender:'neutral' },
+  { char:'洄',py:'huí',meaning:'溯洄从之',desc:'《诗经》"溯洄从之，道阻且长"。逆流而上、不畏艰难。',tags:['逆流','坚韧','追寻'],gender:'male' },
+  { char:'浥',py:'yì',meaning:'浥浥清露',desc:'王维"渭城朝雨浥轻尘"。润湿、沾濡。润物无声、清新细腻。',tags:['润泽','清新','细腻'],gender:'female' },
+  { char:'渟',py:'tíng',meaning:'渊渟岳峙',desc:'《水经注》"渟而不流"。水积聚静止。深沉稳重、静水流深。',tags:['深沉','稳重','静深'],gender:'male' },
+  { char:'澂',py:'chéng',meaning:'澂澈如镜',desc:'同"澄"的古字。水清见底。《说文》"澂，清也"。',tags:['清澈','明净','古雅'],gender:'neutral' },
+  { char:'烜',py:'xuǎn',meaning:'烜赫一时',desc:'《尔雅》"烜，光也"。光芒盛大、声名显赫。',tags:['显赫','光辉','盛大'],gender:'male' },
+  { char:'煐',py:'yīng',meaning:'煐煐其辉',desc:'《集韵》"煐，火光也"。温暖明亮的光芒。',tags:['温暖','光辉','明亮'],gender:'neutral' },
+  { char:'珵',py:'chéng',meaning:'珵美之玉',desc:'《玉篇》"珵，美玉也"。质地纯净的美玉。屈原《离骚》"览察草木其犹未得兮，岂珵美之能当"。',tags:['美玉','纯净','高雅'],gender:'female' },
+  { char:'琤',py:'chēng',meaning:'琤琤玉声',desc:'《说文》"琤，玉声也"。玉佩相击的清脆声响。',tags:['清脆','悦耳','雅音'],gender:'female' },
+  { char:'瑀',py:'yǔ',meaning:'琼琚瑀璜',desc:'《诗经》"报之以琼琚……报之以琼瑀"。似玉的美石。',tags:['美石','温润','古雅'],gender:'neutral' },
+  { char:'璆',py:'qiú',meaning:'璆锵鸣兮',desc:'《楚辞》"璆锵鸣兮琳琅"。美玉相击之声。玉声清越、琳琅触目。',tags:['美玉','清越','琳琅'],gender:'female' },
+  { char:'瓒',py:'zàn',meaning:'圭瓒秬鬯',desc:'《诗经》"瑟彼圭瓒"。《周礼》"祼圭有瓒"。祭祀用之玉器。庄重典雅。',tags:['庄重','典雅','祭祀'],gender:'male' },
+  { char:'祎',py:'yī',meaning:'祎祎其美',desc:'《尔雅》"祎，美也"。美好珍贵。三国费祎，蜀汉名臣。',tags:['美好','珍贵','名臣'],gender:'female' },
+  { char:'禔',py:'zhī',meaning:'禔福天降',desc:'《说文》"禔，安也"。《汉书》"中外禔福"。安宁幸福、天赐之福。',tags:['安宁','幸福','天赐'],gender:'neutral' },
+  { char:'稹',py:'zhěn',meaning:'稹密周详',desc:'《说文》"稹，穜穊也"。细密、周密。元稹为唐代大诗人。',tags:['周密','细致','文采'],gender:'male' },
+  { char:'篪',py:'chí',meaning:'如埙如篪',desc:'《诗经》"伯氏吹埙，仲氏吹篪"。古乐器，兄弟和睦之喻。',tags:['和睦','音乐','兄弟'],gender:'male' },
+  { char:'紓',py:'shū',meaning:'紓祸解难',desc:'《左传》"紓民之难"。缓解、消除。解民倒悬、济困扶危。',tags:['缓解','解难','仁德'],gender:'neutral' },
+  { char:'缃',py:'xiāng',meaning:'缃帙缥囊',desc:'浅黄色的帛书。昭明太子"缃帙缥囊"。书卷气质。',tags:['书香','典雅','书卷'],gender:'female' },
+  { char:'翙',py:'huì',meaning:'翙翙其羽',desc:'《诗经》"凤凰于飞，翙翙其羽"。鸟飞之声。展翅高飞。',tags:['高飞','展翅','凤凰'],gender:'female' },
+  { char:'頔',py:'dí',meaning:'頔然端雅',desc:'《说文》"頔，好也"。面貌端庄美好。《诗经》"頔首"。',tags:['端庄','美好','清秀'],gender:'female' },
+  { char:'颢',py:'hào',meaning:'颢气澄明',desc:'《说文》"颢，白貌"。白而发光。柳宗元"颢气澄明"。',tags:['光明','洁白','澄明'],gender:'male' },
+  { char:'骃',py:'yīn',meaning:'骃骃白驹',desc:'《诗经》"皎皎白驹……骃骃其德"。浅黑杂白的马。文质彬彬。',tags:['文雅','均衡','中和'],gender:'male' },
+  { char:'鬷',py:'zōng',meaning:'鬷假无言',desc:'《诗经》"鬷假无言"。聚合、和谐。众人相聚而安静有序。',tags:['聚合','和谐','有序'],gender:'male' },
+  // ── 再次扩充名字用字 ──
+  { char:'昂',py:'áng',meaning:'气宇轩昂',desc:'《说文》"昂，举也"。高昂、雄伟。抬首阔步、志气昂扬。',tags:['高昂','雄伟','气概'],gender:'male' },
+  { char:'朗',py:'lǎng',meaning:'天朗气清',desc:'王羲之"天朗气清，惠风和畅"。明朗、豁达。',tags:['明朗','豁达','清朗'],gender:'neutral' },
+  { char:'朔',py:'shuò',meaning:'朔风凛冽',desc:'《说文》"朔，月一日始苏也"。北风、初始。东方朔以奇才著称。',tags:['初始','奇才','北风'],gender:'male' },
+  { char:'朔',py:'shuò',meaning:'东方朔明',desc:'东方朔为汉武帝诙谐之臣。《汉书》赞其"应谐似优"。智慧幽默。',tags:['智慧','幽默','奇才'],gender:'neutral' },
+  { char:'越',py:'yuè',meaning:'吴越同舟',desc:'《孙子》"夫吴人与越人相恶也，当其同舟而济"。超越、跨越。',tags:['超越','进取','团结'],gender:'male' },
+  { char:'铮',py:'zhēng',meaning:'铮铮铁骨',desc:'金属相击之声。《后汉书》"铮铮佼佼"。骨气刚硬、铁骨铮铮。',tags:['刚硬','骨气','清亮'],gender:'male' },
+  { char:'笛',py:'dí',meaning:'笛弄晚风',desc:'笛声悠扬清越。李白"谁家玉笛暗飞声，散入春风满洛城"。',tags:['清越','悠扬','艺术'],gender:'neutral' },
+  { char:'笙',py:'shēng',meaning:'笙歌婉转',desc:'《诗经》"鼓瑟吹笙"。簧管乐器。鹿鸣宴上笙歌起，一派祥和。',tags:['祥和','音乐','喜庆'],gender:'neutral' },
+  { char:'筝',py:'zhēng',meaning:'风筝不断',desc:'古筝弦乐器。辛弃疾"风筝吹落画檐西"。高飞之意。',tags:['高飞','弦歌','清韵'],gender:'female' },
+  { char:'丹',py:'dān',meaning:'丹心一片',desc:'文天祥"留取丹心照汗青"。赤诚之心。道家炼丹，精益求精。',tags:['赤诚','丹心','精诚'],gender:'neutral' },
+  { char:'青',py:'qīng',meaning:'青出于蓝',desc:'《荀子》"青，取之于蓝而青于蓝"。超越前人。青春朝气。',tags:['超越','青春','朝气'],gender:'neutral' },
+  { char:'紫',py:'zǐ',meaning:'紫气东来',desc:'老子出函谷关，关令尹喜见紫气东来。祥瑞之兆、华贵之色。',tags:['祥瑞','华贵','道家'],gender:'female' },
+  { char:'黛',py:'dài',meaning:'远山含黛',desc:'墨青色，女子画眉之色。李白"云想衣裳花想容"之眉黛。',tags:['清雅','远山','眉黛'],gender:'female' },
+  { char:'素',py:'sù',meaning:'朴素清华',desc:'《老子》"见素抱朴"。本质、不加修饰。素心若雪、淡定从容。',tags:['朴素','本质','淡定'],gender:'neutral' },
+  { char:'玄',py:'xuán',meaning:'玄之又玄',desc:'《老子》"玄之又玄，众妙之门"。深奥、玄妙。',tags:['深奥','玄妙','道家'],gender:'neutral' },
+  { char:'默',py:'mò',meaning:'默而识之',desc:'《论语》"默而识之，学而不厌"。静默不言而心中有数。',tags:['沉静','智慧','内敛'],gender:'neutral' },
+  { char:'澹',py:'dàn',meaning:'澹泊明志',desc:'诸葛亮"非澹泊无以明志"。恬淡寡欲、心境澄明。',tags:['澹泊','澄明','高雅'],gender:'neutral' },
+  { char:'恬',py:'tián',meaning:'恬然自安',desc:'《庄子》"恬淡寂漠"。安静舒适、心无挂碍。',tags:['恬静','安然','自在'],gender:'female' },
+  { char:'怡',py:'yí',meaning:'心旷神怡',desc:'范仲淹"心旷神怡，宠辱偕忘"。愉悦怡人、心情舒畅。',tags:['愉悦','舒畅','快乐'],gender:'female' },
+  { char:'悦',py:'yuè',meaning:'近者悦服',desc:'《论语》"近者悦，远者来"。喜悦、悦服。张九龄"海上生明月，天涯共此时"。',tags:['喜悦','悦服','亲和'],gender:'neutral' },
+  { char:'欢',py:'huān',meaning:'欢若平生',desc:'《诗经》"欢欣鼓舞"。快乐、欢喜。欢乐之情溢于言表。',tags:['欢乐','开朗','喜庆'],gender:'neutral' },
+  { char:'笑',py:'xiào',meaning:'笑傲风月',desc:'李白"仰天大笑出门去，我辈岂是蓬蒿人"。豁达乐观。',tags:['豁达','乐观','豪迈'],gender:'neutral' },
+  { char:'歌',py:'gē',meaning:'歌以咏志',desc:'《尚书》"诗言志，歌永言"。歌唱、咏叹。豪放之气。',tags:['豪放','咏志','自由'],gender:'neutral' },
+  { char:'吟',py:'yín',meaning:'吟风弄月',desc:'贾岛"两句三年得，一吟双泪流"。吟咏、推敲。诗人气质。',tags:['诗人','推敲','雅致'],gender:'neutral' },
+  { char:'咏',py:'yǒng',meaning:'咏絮之才',desc:'谢道韫以"未若柳絮因风起"咏雪。才女之代称。',tags:['才情','诗才','聪慧'],gender:'female' },
+  { char:'赋',py:'fù',meaning:'登高能赋',desc:'《汉书》"登高能赋，可以为大夫"。赋诗作文、才华横溢。',tags:['才华','文学','气度'],gender:'male' },
+  { char:'礼',py:'lǐ',meaning:'礼尚往来',desc:'《曲礼》"礼尚往来"。知书达理、彬彬有礼。',tags:['礼节','修养','文雅'],gender:'neutral' },
+  { char:'仪',py:'yí',meaning:'仪态万方',desc:'《诗经》"令仪令色，小心翼翼"。仪容、风度。张衡"婉如清扬"。',tags:['端庄','仪态','优雅'],gender:'female' },
+  { char:'容',py:'róng',meaning:'有容乃大',desc:'林则徐"海纳百川，有容乃大"。包容、气度。',tags:['包容','大度','开阔'],gender:'neutral' },
+  { char:'谦',py:'qiān',meaning:'谦谦君子',desc:'《易经》"谦谦君子，卑以自牧也"。谦逊有礼、不骄不躁。',tags:['谦逊','有礼','君子'],gender:'male' },
+  { char:'恭',py:'gōng',meaning:'恭而有礼',desc:'《论语》"恭而无礼则劳"。恭敬有礼、尊重他人。',tags:['恭敬','有礼','谦和'],gender:'neutral' },
+  { char:'让',py:'ràng',meaning:'当仁不让',desc:'《论语》"当仁不让于师"。谦让、辞让。泰伯三以天下让。',tags:['谦让','仁德','高风'],gender:'male' },
+  { char:'贤',py:'xián',meaning:'贤良方正',desc:'《尚书》"建官惟贤"。有才有德。推贤举能、德才兼备。',tags:['贤德','方正','才德'],gender:'neutral' },
+  { char:'圣',py:'shèng',meaning:'圣哲明德',desc:'《尚书》"睿哲文明"。品格智慧超凡。超凡入圣、明德惟馨。',tags:['超凡','智慧','明德'],gender:'male' },
+  { char:'璞',py:'pú',meaning:'抱璞怀真',desc:'《韩非子》"和氏之璧……王乃使玉人理其璞"。未经雕琢的玉。返璞归真。',tags:['纯真','质朴','潜力'],gender:'neutral' },
+  { char:'琢',py:'zhuó',meaning:'如琢如磨',desc:'《诗经》"如切如磋，如琢如磨"。不断精进、精益求精。',tags:['精进','琢磨','上进'],gender:'male' },
+  { char:'砺',py:'lì',meaning:'砥节砺行',desc:'砥砺德行、磨练意志。蔡邕"砥节砺行，直道正辞"。',tags:['磨砺','坚韧','修行'],gender:'male' },
+  { char:'峥',py:'zhēng',meaning:'峥嵘岁月',desc:'苏轼"人生到处知何似，应似飞鸿踏雪泥"。岁月峥嵘、意气风发。',tags:['峥嵘','意气','不凡'],gender:'male' },
+  { char:'嵘',py:'róng',meaning:'峥嵘轩峻',desc:'《蜀都赋》"峥嵘轩峻"。山势高峻。喻品格出众。',tags:['高峻','出众','气势'],gender:'male' },
+  { char:'屹',py:'yì',meaning:'屹立如山',desc:'山峰耸立，坚定不移。苏轼"独屹立于天地之间"。',tags:['坚定','耸立','不移'],gender:'male' },
+  { char:'岚',py:'lán',meaning:'山岚云霭',desc:'王维"山色有无中，青霭入看无"。山林间的雾气。烟岚云岫。',tags:['山气','幽远','朦胧'],gender:'neutral' },
+  { char:'岫',py:'xiù',meaning:'云无心出岫',desc:'陶渊明"云无心以出岫"。山穴、峰峦。自然超逸之趣。',tags:['超逸','自然','山峦'],gender:'neutral' },
+  { char:'岳',py:'yuè',meaning:'渊渟岳峙',desc:'五岳独尊。岳飞"三十功名尘与土"。高山仰止、岳峙渊渟。',tags:['高山','庄重','岳峙'],gender:'male' },
+  { char:'川',py:'chuān',meaning:'海纳百川',desc:'《老子》"江海所以能为百谷王者"。河流、平原。奔流不息。',tags:['奔流','不息','汇聚'],gender:'neutral' },
+  { char:'洲',py:'zhōu',meaning:'芳草萋萋鹦鹉洲',desc:'崔颢"晴川历历汉阳树，芳草萋萋鹦鹉洲"。水中可居之地。',tags:['诗意','自然','栖居'],gender:'neutral' },
+  { char:'汀',py:'tīng',meaning:'沙汀烟渚',desc:'水边平地。王勃"鹤汀凫渚，穷岛屿之萦回"。水岸清幽。',tags:['清幽','水岸','雅致'],gender:'female' },
+  { char:'瀚',py:'hàn',meaning:'瀚海阑干',desc:'岑参"瀚海阑干百丈冰"。浩瀚无边的沙漠与大海。',tags:['浩瀚','无垠','博大'],gender:'male' },
+  { char:'渤',py:'bó',meaning:'渤澥桑田',desc:'渤海古称渤澥。曹操"东临碣石，以观沧海"。浩瀚大海。',tags:['浩瀚','沧海','气势'],gender:'male' },
+  { char:'涯',py:'yá',meaning:'天涯若比邻',desc:'王勃"海内存知己，天涯若比邻"。边际。学海无涯、志在四方。',tags:['无际','四方','知己'],gender:'neutral' },
+  { char:'枫',py:'fēng',meaning:'枫叶荻花',desc:'白居易"枫叶荻花秋瑟瑟"。杜牧"停车坐爱枫林晚"。秋意绚烂。',tags:['绚烂','秋意','诗意'],gender:'neutral' },
+  { char:'桦',py:'huà',meaning:'白桦林立',desc:'白桦树挺拔洁白。北方之木，刚健质朴。',tags:['挺拔','洁白','刚健'],gender:'male' },
+  { char:'榕',py:'róng',meaning:'榕荫郁郁',desc:'榕树根深叶茂，独木成林。生命力顽强、庇护众生。',tags:['顽强','庇护','繁茂'],gender:'male' },
+  { char:'槐',py:'huái',meaning:'槐荫满庭',desc:'苏轼"槐荫满庭，槐花满地"。槐树为三公之树。富贵气派。',tags:['富贵','气派','荫庇'],gender:'male' },
+  { char:'檀',py:'tán',meaning:'檀栾之质',desc:'《诗经》"坎坎伐檀兮"。檀木坚硬芬芳。质地坚实、气味芬芳。',tags:['坚实','芬芳','名贵'],gender:'neutral' },
+  { char:'樱',py:'yīng',meaning:'樱桃樊素',desc:'樱桃红艳小巧。白居易"樱桃樊素口，杨柳小蛮腰"。可爱动人。',tags:['可爱','红艳','小巧'],gender:'female' },
+  { char:'桃',py:'táo',meaning:'桃之夭夭',desc:'《诗经》"桃之夭夭，灼灼其华"。桃花盛开、美艳动人。',tags:['美艳','繁荣','春日'],gender:'female' },
+  { char:'杏',py:'xìng',meaning:'杏林春暖',desc:'《神仙传》董奉"杏林春暖"。医者仁心。陆游"小楼一夜听春雨，深巷明朝卖杏花"。',tags:['医心','仁爱','春意'],gender:'female' },
+  { char:'棠',py:'táng',meaning:'甘棠遗爱',desc:'《诗经》"蔽芾甘棠"。召公树下听政，后人思其德而爱其树。',tags:['仁政','遗爱','德望'],gender:'neutral' },
+  // ── 三十部小说人物名字用字 ──
+  // 红楼梦
+  { char:'黛',py:'dài',meaning:'黛玉葬花',desc:'林黛玉为《红楼梦》第一才女。"闲静时如姣花照水，行动处似弱柳扶风"。',tags:['才情','孤傲','灵秀'],gender:'female' },
+  { char:'钗',py:'chāi',meaning:'宝钗扑蝶',desc:'薛宝钗为《红楼梦》"山中高士晶莹雪"。端庄贤淑、人情练达。',tags:['端庄','贤淑','练达'],gender:'female' },
+  { char:'凤',py:'fèng',meaning:'凤舞九天',desc:'王熙凤为《红楼梦》"机关算尽太聪明"。凤凰为百鸟之王。',tags:['聪明','泼辣','华贵'],gender:'female' },
+  { char:'湘',py:'xiāng',meaning:'湘江水逝',desc:'史湘云为《红楼梦》中英豪阔大的女子。醉卧芍药裀。',tags:['豪爽','阔达','英气'],gender:'female' },
+  { char:'探',py:'tàn',meaning:'探春结社',desc:'贾探春为《红楼梦》"才自精明志自高"。海棠诗社发起人。',tags:['精明','志高','才情'],gender:'female' },
+  { char:'惜',py:'xī',meaning:'惜春画园',desc:'贾惜春为《红楼梦》四小姐，善画。惜取少年时、惜福惜缘。',tags:['珍惜','艺术','淡泊'],gender:'female' },
+  { char:'妙',py:'miào',meaning:'妙玉烹茶',desc:'妙玉为《红楼梦》栊翠庵尼姑。"气质美如兰，才华馥比仙"。',tags:['清高','脱俗','孤洁'],gender:'female' },
+  { char:'雯',py:'wén',meaning:'晴雯撕扇',desc:'晴雯为《红楼梦》丫鬟，"心比天高，身为下贱"。勇晴雯病补雀金裘。',tags:['灵巧','刚烈','纯真'],gender:'female' },
+  { char:'琏',py:'liǎn',meaning:'瑚琏之器',desc:'贾琏之名出自《论语》"瑚琏也"。宗庙礼器，喻治国之才。',tags:['大器','宗庙','才干'],gender:'male' },
+  { char:'珍',py:'zhēn',meaning:'如珍似宝',desc:'贾珍为《红楼梦》中宁国府当家人。珍贵、珍惜之意。',tags:['珍贵','权势','复杂'],gender:'male' },
+  { char:'蟠',py:'pán',meaning:'蟠龙踞虎',desc:'薛蟠之名。蟠龙为蛰伏之龙，一旦遇时便腾飞九天。',tags:['蛰伏','腾飞','威势'],gender:'male' },
+  // 三国演义
+  { char:'羽',py:'yǔ',meaning:'羽扇纶巾',desc:'关羽字云长，武圣。苏轼"羽扇纶巾，谈笑间樯橹灰飞烟灭"。',tags:['儒将','英武','忠义'],gender:'male' },
+  { char:'瑜',py:'yú',meaning:'周郎赤壁',desc:'周瑜字公瑾，三国东吴大都督。"遥想公瑾当年，小乔初嫁了，雄姿英发"。',tags:['英姿','儒雅','雄才'],gender:'male' },
+  { char:'懿',py:'yì',meaning:'懿德茂行',desc:'司马懿字仲达，三国魏国谋主。隐忍深沉、大器晚成。',tags:['隐忍','深沉','大器'],gender:'male' },
+  { char:'亮',py:'liàng',meaning:'诸葛孔明',desc:'诸葛亮字孔明，三国蜀汉丞相。鞠躬尽瘁，死而后已。智慧的化身。',tags:['智慧','忠诚','淡泊'],gender:'male' },
+  { char:'禅',py:'shàn',meaning:'封禅泰山',desc:'刘禅为蜀汉后主。帝王祭天之礼。大智若愚、乐不思蜀。',tags:['帝王','若愚','天命'],gender:'male' },
+  // 水浒传
+  { char:'冲',py:'chōng',meaning:'林冲夜奔',desc:'林冲为《水浒传》八十万禁军教头。风雪山神庙，逼上梁山。',tags:['隐忍','爆发','悲壮'],gender:'male' },
+  { char:'锦',py:'jǐn',meaning:'锦绣前程',desc:'卢俊义号玉麒麟。锦者，华美丝织品。前程似锦、富丽堂皇。',tags:['华美','前程','富贵'],gender:'neutral' },
+  { char:'逵',py:'kuí',meaning:'逵路通达',desc:'李逵为《水浒传》黑旋风。九逵大道，四通八达。',tags:['豪爽','通达','粗犷'],gender:'male' },
+  // 西游记
+  { char:'悟',py:'wù',meaning:'悟空悟能',desc:'孙悟空为《西游记》齐天大圣。觉悟、顿悟。佛家智慧。',tags:['觉悟','神通','超凡'],gender:'male' },
+  { char:'净',py:'jìng',meaning:'六根清净',desc:'沙悟净为《西游记》卷帘大将。清净无染、一心向佛。',tags:['清净','忠诚','坚韧'],gender:'male' },
+  // 金庸系列
+  { char:'靖',py:'jìng',meaning:'郭靖守城',desc:'郭靖为《射雕》主角，"为国为民，侠之大者"。忠厚刚毅。',tags:['忠厚','侠义','刚毅'],gender:'male' },
+  { char:'康',py:'kāng',meaning:'杨康认贼',desc:'杨康为《射雕》中复杂人物。富贵荣华与身世之痛。',tags:['复杂','荣华','矛盾'],gender:'male' },
+  { char:'峰',py:'fēng',meaning:'乔峰塞外',desc:'乔峰为《天龙八部》丐帮帮主。塞外牛羊空许约，英雄悲歌。',tags:['英雄','悲壮','豪迈'],gender:'male' },
+  { char:'誉',py:'yù',meaning:'段誉多情',desc:'段誉为《天龙八部》大理世子。一往情深、仁厚纯良。',tags:['仁厚','深情','纯良'],gender:'male' },
+  { char:'嫣',py:'yān',meaning:'语笑嫣然',desc:'王语嫣为《天龙八部》神仙姐姐。笑语嫣然，过目不忘的武学奇才。',tags:['美貌','聪慧','痴情'],gender:'female' },
+  { char:'盈',py:'yíng',meaning:'笑傲江湖',desc:'任盈盈为《笑傲江湖》日月神教圣姑。盈盈一水间，脉脉不得语。',tags:['深情','聪慧','果决'],gender:'female' },
+  { char:'冲',py:'chōng',meaning:'令狐冲酒',desc:'令狐冲为《笑傲江湖》华山派大弟子。笑傲江湖、洒脱不羁。',tags:['洒脱','不羁','豁达'],gender:'male' },
+  { char:'襄',py:'xiāng',meaning:'郭襄创派',desc:'郭襄为《神雕侠侣》中郭靖黄蓉之女，后创峨眉派。慧黠灵秀。',tags:['慧黠','灵秀','开创'],gender:'female' },
+  { char:'忌',py:'jì',meaning:'百无禁忌',desc:'张无忌为《倚天屠龙记》明教教主。宅心仁厚、百无禁忌。',tags:['仁厚','无畏','奇遇'],gender:'male' },
+  { char:'敏',py:'mǐn',meaning:'赵敏智计',desc:'赵敏为《倚天》蒙古郡主。智计无双、敢爱敢恨。',tags:['智计','果敢','深情'],gender:'female' },
+  { char:'芷',py:'zhǐ',meaning:'周芷若兰',desc:'周芷若为《倚天》峨眉弟子。"芷若"为香草之名。清丽出尘。',tags:['清丽','坚韧','香草'],gender:'female' },
+  { char:'逍',py:'xiāo',meaning:'逍遥自在',desc:'《庄子》"逍遥游"。杨逍为《倚天》光明左使。逍遥天地间。',tags:['逍遥','自在','风流'],gender:'male' },
+  { char:'芙',py:'fú',meaning:'清水芙蓉',desc:'郭芙为《神雕》郭靖长女。李白"清水出芙蓉，天然去雕饰"。',tags:['天然','率真','娇憨'],gender:'female' },
+  { char:'襄',py:'xiāng',meaning:'襄阳烽火',desc:'郭靖黄蓉坚守襄阳城。"侠之大者，为国为民"。',tags:['家国','侠义','坚守'],gender:'neutral' },
+  // 古龙系列
+  { char:'凤',py:'fèng',meaning:'凤舞九天',desc:'陆小凤为古龙笔下四条眉毛的侠探。灵犀一指，天下无双。',tags:['机智','风流','侠探'],gender:'male' },
+  { char:'城',py:'chéng',meaning:'孤城万仞',desc:'叶孤城，南海白云城主。一剑西来，天外飞仙。',tags:['孤高','剑道','绝世'],gender:'male' },
+  { char:'香',py:'xiāng',meaning:'留香万里',desc:'楚留香为古龙笔下盗帅，踏月而来。风流潇洒、义薄云天。',tags:['风流','侠义','潇洒'],gender:'male' },
+  { char:'甜',py:'tián',meaning:'心甜意洽',desc:'李甜儿为《楚留香》中角色。甜而不腻、天真可爱。',tags:['甜美','天真','可爱'],gender:'female' },
+  // 近现代文学
+  { char:'鸿',py:'hóng',meaning:'鸿渐于陆',desc:'方鸿渐为《围城》主角。"围在城里的人想逃出来，城外的人想冲进去"。',tags:['矛盾','留洋','挣扎'],gender:'male' },
+  { char:'柔',py:'róu',meaning:'以柔克刚',desc:'孙柔嘉为《围城》女主角。外柔内刚，以柔克刚。',tags:['温柔','内刚','聪慧'],gender:'female' },
+  { char:'荪',py:'sūn',meaning:'荪桡兰旌',desc:'《楚辞》"荪桡兮兰旌"。香草之名。《子夜》中吴荪甫。',tags:['香草','实业','抱负'],gender:'male' },
+  { char:'觉',py:'jué',meaning:'觉新觉民',desc:'觉新、觉民、觉慧为巴金《家》中三兄弟。觉醒一代。',tags:['觉醒','进步','变革'],gender:'male' },
+  { char:'瑞',py:'ruì',meaning:'瑞雪兆丰',desc:'祁瑞宣为《四世同堂》中长孙。祥瑞、吉祥之意。',tags:['祥瑞','担当','正气'],gender:'male' },
+  { char:'默',py:'mò',meaning:'默而识之',desc:'钱默吟为《四世同堂》中诗人。沉默中坚守气节。',tags:['沉默','气节','诗意'],gender:'neutral' },
+  { char:'灵',py:'líng',meaning:'钟灵毓秀',desc:'白灵为《白鹿原》中革命女性。灵气逼人、敢作敢为。',tags:['灵气','勇敢','革命'],gender:'female' },
+  { char:'娥',py:'é',meaning:'星娥月姊',desc:'田小娥为《白鹿原》中的悲剧女性。嫦娥奔月之"娥"。',tags:['悲剧','美丽','抗争'],gender:'female' },
+  { char:'祥',py:'xiáng',meaning:'瑞气祥云',desc:'祥子为《骆驼祥子》主角。人力车夫的挣扎与梦想。',tags:['勤劳','梦想','挣扎'],gender:'male' },
+  { char:'平',py:'píng',meaning:'平凡之路',desc:'孙少平为《平凡的世界》主角。平凡中见伟大、苦难中求光明。',tags:['坚韧','求索','奋斗'],gender:'male' },
+  { char:'安',py:'ān',meaning:'少安毋躁',desc:'孙少安为《平凡的世界》中长兄。守护一家、扎根黄土。',tags:['守护','担当','扎根'],gender:'male' },
+  { char:'霞',py:'xiá',meaning:'落霞孤鹜',desc:'田晓霞为《平凡的世界》中记者。如霞光般灿烂而短暂。',tags:['灿烂','知性','勇敢'],gender:'female' },
+  // 梁羽生系列
+  { char:'霓',py:'ní',meaning:'霓裳羽衣',desc:'练霓裳为《白发魔女传》女主。霓为虹之外圈，绚烂夺目。',tags:['绚烂','情深','傲骨'],gender:'female' },
+  { char:'枫',py:'fēng',meaning:'霜叶红枫',desc:'张丹枫为《萍踪侠影》男主。"金戈铁马，气吞万里如虎"。',tags:['豪情','诗意','家国'],gender:'male' },
+  { char:'蕾',py:'lěi',meaning:'蓓蕾初开',desc:'云蕾为《萍踪侠影》女主。含苞待放的花蕾、纯真美好。',tags:['纯真','美好','希望'],gender:'female' },
+  // 其他经典
+  { char:'庆',py:'qìng',meaning:'普天同庆',desc:'西门庆为《金瓶梅》主角。富贵荣华、欲望横流。',tags:['富贵','欲望','复杂'],gender:'male' },
+  { char:'瓶',py:'píng',meaning:'守口如瓶',desc:'李瓶儿为《金瓶梅》中温婉女子。瓶者，包容含蓄之美。',tags:['温婉','包容','含蓄'],gender:'female' },
+  { char:'臣',py:'chén',meaning:'股肱之臣',desc:'宁采臣为《聊斋·聂小倩》中书生。正直善良、不惧鬼魅。',tags:['正直','善良','勇气'],gender:'male' },
+  { char:'婴',py:'yīng',meaning:'婴宁一笑',desc:'婴宁为《聊斋》中天真烂漫的狐女。笑靥如花、憨态可掬。',tags:['天真','烂漫','纯真'],gender:'female' },
+  { char:'翠',py:'cuì',meaning:'翠色欲流',desc:'翠翠为沈从文《边城》中渡船少女。青山绿水间的纯情。',tags:['纯情','自然','边城'],gender:'female' },
+  { char:'生',py:'shēng',meaning:'生生不息',desc:'严监生为《儒林外史》中吝啬鬼。儒林众生相。',tags:['众生','复杂','讽刺'],gender:'male' },
+];
+
+// ═══════════════════════════════════════════
+//  状态
+// ═══════════════════════════════════════════
+let state = {
+  length: 3,
+  surnameChars: [],
+  givenNameChars: [],
+  isCompoundSurname: false,
+  poemMode: false,
+  currentPoem: null,       // {line, source, mood}
+};
+
+// ═══════════════════════════════════════════
+//  工具函数
+// ═══════════════════════════════════════════
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function findSurname(char) { return SURNAMES.find(s => s.char === char) || null; }
+function findGivenChar(char) { return GIVEN_NAME_CHARS.find(g => g.char === char) || null; }
+function findCompoundSurname(chars) { return COMPOUND_SURNAMES.find(cs => cs.char === chars) || null; }
+
+/** 从任意字符串中提取中文字符 */
+function extractChinese(str) {
+  if (!str) return [];
+  return [...str].filter(ch => /[一-鿿]/.test(ch));
+}
+
+// ═══════════════════════════════════════════
+//  生成逻辑（支持自定义输入）
+// ═══════════════════════════════════════════
+function generateName() {
+  const len = state.length;
+  const gender = Math.random() < 0.5 ? 'male' : 'female';
+
+  // ── 读取用户自定义输入 ──
+  const customSurnameRaw = document.getElementById('inputSurname').value.trim();
+  const customGivenRaw = document.getElementById('inputGiven').value.trim();
+  const customSurname = extractChinese(customSurnameRaw);
+  const customGiven = extractChinese(customGivenRaw);
+
+  // ── 确定姓氏数量 ──
+  let surnameCount, givenCount;
+  if (len === 2) { surnameCount = 1; givenCount = 1; }
+  else if (len === 3) { surnameCount = 1; givenCount = 2; }
+  else { // len === 4
+    // 如果自定义姓 >=2 个字，尝试匹配复姓；否则单姓+3名
+    if (customSurname.length >= 2) {
+      const csStr = customSurname.slice(0, 2).join('');
+      if (findCompoundSurname(csStr)) {
+        surnameCount = 2; givenCount = 2;
+      } else {
+        surnameCount = 1; givenCount = 3;
+      }
+    } else if (customSurname.length === 1) {
+      surnameCount = 1; givenCount = 3;
+    } else {
+      // 无自定义姓：随机选择复姓或单姓
+      surnameCount = Math.random() < 0.4 ? 2 : 1;
+      givenCount = surnameCount === 2 ? 2 : 3;
+    }
+  }
+
+  // ── 生成姓氏 ──
+  const prevSurname = state.surnameChars; // 保留旧状态（含锁信息）
+  state.surnameChars = [];
+  state.isCompoundSurname = (surnameCount === 2);
+
+  if (surnameCount === 2) {
+    // 复姓
+    if (customSurname.length >= 2) {
+      const csStr = customSurname[0] + customSurname[1];
+      const cs = findCompoundSurname(csStr);
+      if (cs) {
+        state.surnameChars = [
+          { char: cs.char[0], py: cs.py, meaning: cs.meaning, desc: cs.desc, tags: cs.tags, custom: true, locked: false },
+          { char: cs.char[1], py: cs.py, meaning: cs.meaning, desc: cs.desc, tags: cs.tags, custom: true, locked: false },
+        ];
+      } else {
+        state.surnameChars = [
+          { char: csStr[0], py:'?', meaning:'自定复姓', desc:'您指定的姓氏，个性独特。', tags:['自定义','独特'], custom: true, locked: false },
+          { char: csStr[1], py:'?', meaning:'自定复姓', desc:'您指定的姓氏，个性独特。', tags:['自定义','独特'], custom: true, locked: false },
+        ];
+      }
+    } else if (prevSurname.length === 2 && prevSurname.every(c => c.locked)) {
+      // 两个姓字都锁定，整体保留
+      state.surnameChars = prevSurname.map(c => ({ ...c }));
+    } else {
+      const cs = rand(COMPOUND_SURNAMES);
+      state.surnameChars = [
+        { char: cs.char[0], py: cs.py, meaning: cs.meaning, desc: cs.desc, tags: cs.tags, custom: false, locked: false },
+        { char: cs.char[1], py: cs.py, meaning: cs.meaning, desc: cs.desc, tags: cs.tags, custom: false, locked: false },
+      ];
+    }
+  } else {
+    // 单姓
+    if (customSurname.length >= 1) {
+      const ch = customSurname[0];
+      const found = findSurname(ch);
+      state.surnameChars = [found ? { ...found, custom: true, locked: false } : { char: ch, py:'?', meaning:'自定姓氏', desc:'您指定的姓氏，个性独特。', tags:['自定义','独特'], custom: true, locked: false }];
+    } else if (prevSurname.length === 1 && prevSurname[0].locked) {
+      state.surnameChars = [{ ...prevSurname[0] }];
+    } else {
+      state.surnameChars = [{ ...rand(SURNAMES), custom: false, locked: false }];
+    }
+  }
+
+  // ── 生成名字 ──
+  const prevGiven = state.givenNameChars;
+  state.givenNameChars = [];
+  for (let i = 0; i < givenCount; i++) {
+    // 锁定优先
+    if (i < prevGiven.length && prevGiven[i].locked) {
+      state.givenNameChars.push({ ...prevGiven[i] });
+    } else if (i < customGiven.length) {
+      const ch = customGiven[i];
+      const found = findGivenChar(ch);
+      state.givenNameChars.push(found ? { ...found, custom: true, locked: false } : { char: ch, py:'?', meaning:'自定用字', desc:'您指定的字，心有所属。', tags:['自定义','心意'], custom: true, locked: false });
+    } else {
+      let pool = GIVEN_NAME_CHARS;
+      if (gender === 'male') pool = GIVEN_NAME_CHARS.filter(c => c.gender === 'male' || c.gender === 'neutral');
+      else if (gender === 'female') pool = GIVEN_NAME_CHARS.filter(c => c.gender === 'female' || c.gender === 'neutral');
+      if (pool.length < 5) pool = GIVEN_NAME_CHARS;
+      const used = new Set(state.givenNameChars.map(c => c.char));
+      let gc, tries = 0;
+      do { gc = rand(pool); tries++; } while (used.has(gc.char) && tries < 60);
+      state.givenNameChars.push({ ...gc, custom: false, locked: false });
+    }
+  }
+}
+
+// ═══════════════════════════════════════════
+//  渲染
+// ═══════════════════════════════════════════
+function render() {
+  renderNameDisplay();
+  renderMeanings();
+  renderPoemSource();
+}
+
+function renderNameDisplay() {
+  const container = document.getElementById('nameDisplay');
+  const allChars = [
+    ...state.surnameChars.map((c, i) => ({ ...c, type: 'surname', index: i, group: 'surname' })),
+    ...state.givenNameChars.map((c, i) => ({ ...c, type: 'given', index: i, group: 'given' })),
+  ];
+
+  let html = '';
+  allChars.forEach((c, i) => {
+    if (i === state.surnameChars.length && i > 0) {
+      html += '<span class="char-divider">·</span>';
+    }
+    const boxClass = [
+      c.type === 'surname' ? 'surname' : '',
+      c.custom ? 'custom' : '',
+    ].filter(Boolean).join(' ');
+    const lockClass = c.locked ? 'locked' : '';
+    const lockIcon = c.locked ? '🔒' : '🔓';
+    html += `
+      <div class="char-wrapper">
+        <div class="char-box ${boxClass}" title="拼音：${c.py}${c.custom ? '（自定义）' : ''}${c.locked ? '（已锁定）' : ''}">${c.char}</div>
+        <button class="lock-btn ${lockClass}" onclick="toggleLock('${c.group}',${c.index})" title="${c.locked ? '已锁定，点击解锁' : '点击锁定此字'}">${lockIcon}</button>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+function renderMeanings() {
+  const container = document.getElementById('meaningCards');
+  let cards = [];
+
+  if (state.isCompoundSurname && state.surnameChars.length >= 2) {
+    const compoundStr = state.surnameChars.map(c => c.char).join('');
+    const compound = findCompoundSurname(compoundStr);
+    if (compound) {
+      cards.push({ char: compound.char, py: compound.py, meaning: compound.meaning, desc: compound.desc, tags: compound.tags, type: 'surname' });
+    } else {
+      cards.push(...state.surnameChars.map(c => ({ ...c, type: 'surname' })));
+    }
+  } else {
+    cards.push(...state.surnameChars.map(c => ({ ...c, type: 'surname' })));
+  }
+  cards.push(...state.givenNameChars.map(c => ({ ...c, type: 'given' })));
+
+  container.innerHTML = cards.map((c, i) => {
+    const cardClass = c.type === 'surname' ? 'surname-card' : 'given-card';
+    const tagsHTML = (c.tags || []).map((t, ti) => {
+      const tagClass = ti === 0 ? 'red' : (ti === 1 ? 'gold' : 'plain');
+      return `<span class="tag ${tagClass}">${t}</span>`;
+    }).join('');
+    return `
+      <div class="meaning-card ${cardClass}" style="animation-delay:${i * 0.06}s">
+        <div class="big-char">${c.char}</div>
+        <div class="info">
+          <div class="pinyin">拼音：${c.py}</div>
+          <div class="meaning-title">${c.meaning}</div>
+          <div class="meaning-desc">${c.desc}</div>
+          <div class="tags">${tagsHTML}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  操作
+// ═══════════════════════════════════════════
+function toggleLock(group, index) {
+  if (group === 'surname') {
+    state.surnameChars[index].locked = !state.surnameChars[index].locked;
+  } else {
+    state.givenNameChars[index].locked = !state.givenNameChars[index].locked;
+  }
+  render();
+}
+
+function unlockAll() {
+  state.surnameChars.forEach(c => c.locked = false);
+  state.givenNameChars.forEach(c => c.locked = false);
+  render();
+  showToast('已全部解锁');
+}
+
+function clearAll() {
+  document.getElementById('inputSurname').value = '';
+  document.getElementById('inputGiven').value = '';
+  state.poemMode = false;
+  state.currentPoem = null;
+  updatePoemBtn();
+  generateName();
+  render();
+  showToast('已全部清除，重新随机生成');
+}
+
+// ═══════════════════════════════════════════
+//  收藏功能（localStorage）
+// ═══════════════════════════════════════════
+const FAV_KEY = 'yamingge_favorites';
+
+function loadFavorites() {
+  try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; }
+  catch(e) { return []; }
+}
+
+function saveFavorites(list) {
+  localStorage.setItem(FAV_KEY, JSON.stringify(list));
+}
+
+function saveCurrentName() {
+  const fullName = [...state.surnameChars, ...state.givenNameChars].map(c => c.char).join('');
+  const brief = [
+    ...state.surnameChars.map(c => c.meaning),
+    ...state.givenNameChars.map(c => c.meaning),
+  ].join(' · ');
+  const fav = {
+    name: fullName,
+    brief: brief,
+    date: new Date().toLocaleDateString('zh-CN', { year:'numeric', month:'short', day:'numeric' }),
+    id: Date.now(),
+  };
+  const favs = loadFavorites();
+  // 去重
+  if (favs.some(f => f.name === fav.name)) {
+    showToast('「' + fav.name + '」已在收藏夹中');
+    return;
+  }
+  favs.unshift(fav);
+  saveFavorites(favs);
+  renderFavorites();
+  showToast('已收藏：' + fav.name);
+}
+
+function deleteFavorite(id) {
+  let favs = loadFavorites();
+  favs = favs.filter(f => f.id !== id);
+  saveFavorites(favs);
+  renderFavorites();
+  showToast('已删除');
+}
+
+function clearFavorites() {
+  localStorage.removeItem(FAV_KEY);
+  renderFavorites();
+  showToast('收藏夹已清空');
+}
+
+function renderFavorites() {
+  const panel = document.getElementById('favoritesPanel');
+  const list = document.getElementById('favoritesList');
+  const actions = document.getElementById('favActions');
+  const favs = loadFavorites();
+
+  if (favs.length === 0) {
+    panel.style.display = 'none';
+    return;
+  }
+  panel.style.display = 'block';
+  actions.style.display = 'block';
+
+  list.innerHTML = favs.map((f, i) => `
+    <div class="fav-item" style="animation-delay:${i * 0.04}s">
+      <div class="fav-name" onclick="restoreFavorite('${f.name}')" title="点击恢复此名">${f.name}</div>
+      <div class="fav-brief" title="${f.brief}">${f.brief}</div>
+      <div class="fav-date">${f.date}</div>
+      <button class="fav-del" onclick="deleteFavorite(${f.id})" title="删除">✕</button>
+    </div>
+  `).join('');
+}
+
+function restoreFavorite(fullName) {
+  // 将收藏的名字恢复到自定义输入框
+  const chars = [...fullName].filter(ch => /[一-鿿]/.test(ch));
+  if (chars.length >= 1) document.getElementById('inputSurname').value = chars[0];
+  const rest = chars.slice(1).join('');
+  document.getElementById('inputGiven').value = rest;
+  generateName();
+  render();
+  showToast('已恢复：' + fullName);
+}
+
+// ═══════════════════════════════════════════
+//  诗词取名
+// ═══════════════════════════════════════════
+const POEMS = [
+  { line:'桃之夭夭，灼灼其华', source:'《诗经·周南·桃夭》', mood:'明媚' },
+  { line:'青青子衿，悠悠我心', source:'《诗经·郑风·子衿》', mood:'深情' },
+  { line:'蒹葭苍苍，白露为霜', source:'《诗经·秦风·蒹葭》', mood:'清逸' },
+  { line:'高山仰止，景行行止', source:'《诗经·小雅·车舝》', mood:'高远' },
+  { line:'如切如磋，如琢如磨', source:'《诗经·卫风·淇奥》', mood:'精进' },
+  { line:'他山之石，可以攻玉', source:'《诗经·小雅·鹤鸣》', mood:'借力' },
+  { line:'呦呦鹿鸣，食野之苹', source:'《诗经·小雅·鹿鸣》', mood:'和谐' },
+  { line:'凤凰鸣矣，于彼高冈', source:'《诗经·大雅·卷阿》', mood:'祥瑞' },
+  { line:'梧桐生矣，于彼朝阳', source:'《诗经·大雅·卷阿》', mood:'吉祥' },
+  { line:'瞻彼淇奥，绿竹猗猗', source:'《诗经·卫风·淇奥》', mood:'清雅' },
+  { line:'月出皎兮，佼人僚兮', source:'《诗经·陈风·月出》', mood:'优美' },
+  { line:'鹤鸣于九皋，声闻于天', source:'《诗经·小雅·鹤鸣》', mood:'高洁' },
+  { line:'秩秩斯干，幽幽南山', source:'《诗经·小雅·斯干》', mood:'幽远' },
+  { line:'昔我往矣，杨柳依依', source:'《诗经·小雅·采薇》', mood:'思远' },
+  { line:'今我来思，雨雪霏霏', source:'《诗经·小雅·采薇》', mood:'感怀' },
+  { line:'维此哲人，谓我劬劳', source:'《诗经·小雅·鸿雁》', mood:'深沉' },
+  { line:'鸿雁于飞，肃肃其羽', source:'《诗经·小雅·鸿雁》', mood:'高飞' },
+  { line:'振鹭于飞，于彼西雍', source:'《诗经·周颂·振鹭》', mood:'飞升' },
+  { line:'天命玄鸟，降而生商', source:'《诗经·商颂·玄鸟》', mood:'神圣' },
+  { line:'邦畿千里，维民所止', source:'《诗经·商颂·玄鸟》', mood:'宏大' },
+  { line:'关关雎鸠，在河之洲', source:'《诗经·周南·关雎》', mood:'温婉' },
+  { line:'采菊东篱下，悠然见南山', source:'陶渊明《饮酒》', mood:'隐逸' },
+  { line:'山气日夕佳，飞鸟相与还', source:'陶渊明《饮酒》', mood:'自然' },
+  { line:'此中有真意，欲辨已忘言', source:'陶渊明《饮酒》', mood:'禅意' },
+  { line:'海内存知己，天涯若比邻', source:'王勃《送杜少府之任蜀州》', mood:'豪迈' },
+  { line:'落霞与孤鹜齐飞，秋水共长天一色', source:'王勃《滕王阁序》', mood:'壮丽' },
+  { line:'海上生明月，天涯共此时', source:'张九龄《望月怀远》', mood:'怀远' },
+  { line:'大漠孤烟直，长河落日圆', source:'王维《使至塞上》', mood:'雄浑' },
+  { line:'明月松间照，清泉石上流', source:'王维《山居秋暝》', mood:'清幽' },
+  { line:'行到水穷处，坐看云起时', source:'王维《终南别业》', mood:'豁达' },
+  { line:'人闲桂花落，夜静春山空', source:'王维《鸟鸣涧》', mood:'空灵' },
+  { line:'大鹏一日同风起，扶摇直上九万里', source:'李白《上李邕》', mood:'凌云' },
+  { line:'长风破浪会有时，直挂云帆济沧海', source:'李白《行路难》', mood:'豪情' },
+  { line:'清水出芙蓉，天然去雕饰', source:'李白《经乱离后天恩流夜郎忆旧游书怀》', mood:'天然' },
+  { line:'云想衣裳花想容，春风拂槛露华浓', source:'李白《清平调》', mood:'华美' },
+  { line:'举杯邀明月，对影成三人', source:'李白《月下独酌》', mood:'洒脱' },
+  { line:'会当凌绝顶，一览众山小', source:'杜甫《望岳》', mood:'壮志' },
+  { line:'随风潜入夜，润物细无声', source:'杜甫《春夜喜雨》', mood:'温润' },
+  { line:'两个黄鹂鸣翠柳，一行白鹭上青天', source:'杜甫《绝句》', mood:'明快' },
+  { line:'星垂平野阔，月涌大江流', source:'杜甫《旅夜书怀》', mood:'壮阔' },
+  { line:'感时花溅泪，恨别鸟惊心', source:'杜甫《春望》', mood:'深沉' },
+  { line:'天街小雨润如酥，草色遥看近却无', source:'韩愈《早春呈水部张十八员外》', mood:'清新' },
+  { line:'孤舟蓑笠翁，独钓寒江雪', source:'柳宗元《江雪》', mood:'孤傲' },
+  { line:'停车坐爱枫林晚，霜叶红于二月花', source:'杜牧《山行》', mood:'绚烂' },
+  { line:'南朝四百八十寺，多少楼台烟雨中', source:'杜牧《江南春》', mood:'朦胧' },
+  { line:'春蚕到死丝方尽，蜡炬成灰泪始干', source:'李商隐《无题》', mood:'执着' },
+  { line:'身无彩凤双飞翼，心有灵犀一点通', source:'李商隐《无题》', mood:'灵犀' },
+  { line:'夕阳无限好，只是近黄昏', source:'李商隐《登乐游原》', mood:'感怀' },
+  { line:'大江东去，浪淘尽，千古风流人物', source:'苏轼《念奴娇·赤壁怀古》', mood:'豪迈' },
+  { line:'但愿人长久，千里共婵娟', source:'苏轼《水调歌头》', mood:'祝愿' },
+  { line:'横看成岭侧成峰，远近高低各不同', source:'苏轼《题西林壁》', mood:'哲理' },
+  { line:'竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生', source:'苏轼《定风波》', mood:'豁达' },
+  { line:'小舟从此逝，江海寄余生', source:'苏轼《临江仙》', mood:'逍遥' },
+  { line:'云中谁寄锦书来，雁字回时，月满西楼', source:'李清照《一剪梅》', mood:'婉约' },
+  { line:'知否？知否？应是绿肥红瘦', source:'李清照《如梦令》', mood:'细腻' },
+  { line:'莫道不消魂，帘卷西风，人比黄花瘦', source:'李清照《醉花阴》', mood:'凄美' },
+  { line:'天接云涛连晓雾，星河欲转千帆舞', source:'李清照《渔家傲》', mood:'壮美' },
+  { line:'醉里挑灯看剑，梦回吹角连营', source:'辛弃疾《破阵子》', mood:'豪壮' },
+  { line:'众里寻他千百度，蓦然回首，那人却在，灯火阑珊处', source:'辛弃疾《青玉案》', mood:'惊喜' },
+  { line:'稻花香里说丰年，听取蛙声一片', source:'辛弃疾《西江月》', mood:'田园' },
+  { line:'青山遮不住，毕竟东流去', source:'辛弃疾《菩萨蛮》', mood:'坚定' },
+  { line:'我见青山多妩媚，料青山见我应如是', source:'辛弃疾《贺新郎》', mood:'自得' },
+  { line:'满城春色宫墙柳', source:'陆游《钗头凤》', mood:'伤感' },
+  { line:'山重水复疑无路，柳暗花明又一村', source:'陆游《游山西村》', mood:'希望' },
+  { line:'小楼一夜听春雨，深巷明朝卖杏花', source:'陆游《临安春雨初霁》', mood:'闲适' },
+  { line:'纸上得来终觉浅，绝知此事要躬行', source:'陆游《冬夜读书示子聿》', mood:'务实' },
+  { line:'问渠那得清如许，为有源头活水来', source:'朱熹《观书有感》', mood:'求知' },
+  { line:'等闲识得东风面，万紫千红总是春', source:'朱熹《春日》', mood:'明媚' },
+  { line:'人生自古谁无死，留取丹心照汗青', source:'文天祥《过零丁洋》', mood:'悲壮' },
+  { line:'落红不是无情物，化作春泥更护花', source:'龚自珍《己亥杂诗》', mood:'奉献' },
+  { line:'不要人夸颜色好，只留清气满乾坤', source:'王冕《墨梅》', mood:'高洁' },
+  { line:'粉身碎骨浑不怕，要留清白在人间', source:'于谦《石灰吟》', mood:'坚贞' },
+  // ── 扩展诗词库 ──
+  { line:'执子之手，与子偕老', source:'《诗经·邶风·击鼓》', mood:'深情' },
+  { line:'死生契阔，与子成说', source:'《诗经·邶风·击鼓》', mood:'盟誓' },
+  { line:'投我以木桃，报之以琼瑶', source:'《诗经·卫风·木瓜》', mood:'感恩' },
+  { line:'知我者，谓我心忧', source:'《诗经·王风·黍离》', mood:'忧思' },
+  { line:'一日不见，如三秋兮', source:'《诗经·王风·采葛》', mood:'思念' },
+  { line:'有美一人，清扬婉兮', source:'《诗经·郑风·野有蔓草》', mood:'邂逅' },
+  { line:'琴瑟在御，莫不静好', source:'《诗经·郑风·女曰鸡鸣》', mood:'静好' },
+  { line:'七月流火，九月授衣', source:'《诗经·豳风·七月》', mood:'时序' },
+  { line:'皎皎白驹，在彼空谷', source:'《诗经·小雅·白驹》', mood:'高洁' },
+  { line:'战战兢兢，如临深渊，如履薄冰', source:'《诗经·小雅·小旻》', mood:'审慎' },
+  { line:'靡不有初，鲜克有终', source:'《诗经·大雅·荡》', mood:'警醒' },
+  { line:'路漫漫其修远兮，吾将上下而求索', source:'屈原《离骚》', mood:'求索' },
+  { line:'亦余心之所善兮，虽九死其犹未悔', source:'屈原《离骚》', mood:'无悔' },
+  { line:'举世皆浊我独清，众人皆醉我独醒', source:'屈原《渔父》', mood:'孤傲' },
+  { line:'风萧萧兮易水寒，壮士一去兮不复还', source:'荆轲《易水歌》', mood:'悲壮' },
+  { line:'对酒当歌，人生几何', source:'曹操《短歌行》', mood:'豪迈' },
+  { line:'山不厌高，海不厌深', source:'曹操《短歌行》', mood:'胸怀' },
+  { line:'捐躯赴国难，视死忽如归', source:'曹植《白马篇》', mood:'报国' },
+  { line:'久在樊笼里，复得返自然', source:'陶渊明《归园田居》', mood:'自由' },
+  { line:'奇文共欣赏，疑义相与析', source:'陶渊明《移居》', mood:'知音' },
+  { line:'池塘生春草，园柳变鸣禽', source:'谢灵运《登池上楼》', mood:'春意' },
+  { line:'余霞散成绮，澄江静如练', source:'谢朓《晚登三山还望京邑》', mood:'绚丽' },
+  { line:'蝉噪林逾静，鸟鸣山更幽', source:'王籍《入若耶溪》', mood:'幽静' },
+  { line:'江畔何人初见月？江月何年初照人？', source:'张若虚《春江花月夜》', mood:'哲思' },
+  { line:'春风得意马蹄疾，一日看尽长安花', source:'孟郊《登科后》', mood:'得意' },
+  { line:'曾经沧海难为水，除却巫山不是云', source:'元稹《离思》', mood:'痴情' },
+  { line:'溪云初起日沉阁，山雨欲来风满楼', source:'许浑《咸阳城东楼》', mood:'气势' },
+  { line:'醉后不知天在水，满船清梦压星河', source:'唐温如《题龙阳县青草湖》', mood:'梦幻' },
+  { line:'绿蚁新醅酒，红泥小火炉', source:'白居易《问刘十九》', mood:'温暖' },
+  { line:'晚来天欲雪，能饮一杯无', source:'白居易《问刘十九》', mood:'闲适' },
+  { line:'疏影横斜水清浅，暗香浮动月黄昏', source:'林逋《山园小梅》', mood:'清雅' },
+  { line:'衣带渐宽终不悔，为伊消得人憔悴', source:'柳永《蝶恋花》', mood:'执着' },
+  { line:'昨夜西风凋碧树，独上高楼，望尽天涯路', source:'晏殊《蝶恋花》', mood:'高远' },
+  { line:'落花人独立，微雨燕双飞', source:'晏几道《临江仙》', mood:'凄美' },
+  { line:'两情若是久长时，又岂在朝朝暮暮', source:'秦观《鹊桥仙》', mood:'深情' },
+  { line:'三十功名尘与土，八千里路云和月', source:'岳飞《满江红》', mood:'壮志' },
+  { line:'少年不识愁滋味，爱上层楼', source:'辛弃疾《丑奴儿》', mood:'少年' },
+  { line:'零落成泥碾作尘，只有香如故', source:'陆游《卜算子·咏梅》', mood:'孤芳' },
+  { line:'枯藤老树昏鸦，小桥流水人家', source:'马致远《天净沙·秋思》', mood:'萧瑟' },
+  { line:'滚滚长江东逝水，浪花淘尽英雄', source:'杨慎《临江仙》', mood:'沧桑' },
+  { line:'一壶浊酒喜相逢，古今多少事，都付笑谈中', source:'杨慎《临江仙》', mood:'豁达' },
+  { line:'似此星辰非昨夜，为谁风露立中宵', source:'黄景仁《绮怀》', mood:'痴情' },
+];
+
+function generateNameFromPoem() {
+  // 随机选一首诗（取其中一句）
+  const poem = POEMS[Math.floor(Math.random() * POEMS.length)];
+  // 提取所有中文字符作为候选
+  const chars = [...poem.line].filter(ch => /[一-鿿]/.test(ch));
+  if (chars.length < 2) { generateName(); return; }
+
+  const len = state.length;
+  let surnameCount, givenCount;
+  if (len === 2) { surnameCount = 1; givenCount = 1; }
+  else if (len === 3) { surnameCount = 1; givenCount = 2; }
+  else { surnameCount = Math.random() < 0.3 ? 2 : 1; givenCount = surnameCount === 2 ? 2 : 3; }
+
+  // 从诗中随机选字作为名
+  const indices = [];
+  while (indices.length < surnameCount + givenCount) {
+    const r = Math.floor(Math.random() * chars.length);
+    if (!indices.includes(r)) indices.push(r);
+    if (indices.length >= chars.length) break;
+  }
+  // 确保有足够的字
+  while (indices.length < surnameCount + givenCount) {
+    indices.push(Math.floor(Math.random() * chars.length));
+  }
+
+  const selectedChars = indices.map(i => chars[i]);
+
+  // 构建姓氏
+  state.surnameChars = [];
+  state.isCompoundSurname = surnameCount === 2;
+  if (surnameCount === 2) {
+    const csStr = selectedChars[0] + selectedChars[1];
+    const cs = COMPOUND_SURNAMES.find(c => c.char === csStr);
+    if (cs) {
+      state.surnameChars = [
+        { char: cs.char[0], py: cs.py, meaning: cs.meaning, desc: cs.desc, tags: cs.tags, custom: false },
+        { char: cs.char[1], py: cs.py, meaning: cs.meaning, desc: cs.desc, tags: cs.tags, custom: false },
+      ];
+    } else {
+      state.surnameChars = [
+        { char: selectedChars[0], py:'?', meaning:'诗取为姓', desc:'取自诗词的字作为姓氏，别有风雅。', tags:['诗词','风雅'], custom: false },
+        { char: selectedChars[1], py:'?', meaning:'诗取为姓', desc:'取自诗词的字作为姓氏，别有风雅。', tags:['诗词','风雅'], custom: false },
+      ];
+    }
+  } else {
+    state.surnameChars = [{ char: selectedChars[0], py:'?', meaning:'诗取为姓', desc:'取自诗词的字作为姓氏，别有风雅。', tags:['诗词','风雅'], custom: false }];
+  }
+
+  // 构建名字
+  const givenStart = surnameCount;
+  state.givenNameChars = [];
+  for (let i = 0; i < givenCount; i++) {
+    const ch = selectedChars[givenStart + i];
+    const found = GIVEN_NAME_CHARS.find(g => g.char === ch);
+    state.givenNameChars.push(found ? { ...found, custom: false } : { char: ch, py:'?', meaning:'诗取为字', desc:'取自诗词的字作为名字，别有风雅。', tags:['诗词','风雅'], custom: false });
+  }
+
+  // 记录诗词来源
+  state.currentPoem = poem;
+  state.poemMode = true;
+  updatePoemBtn();
+}
+
+function updatePoemBtn() {
+  const btn = document.getElementById('btnPoem');
+  if (btn) {
+    if (state.poemMode) {
+      btn.style.borderColor = 'var(--red)';
+      btn.style.color = 'var(--red)';
+      btn.style.background = '#FEF5F5';
+      btn.textContent = '诗 取 模 式 ✓';
+    } else {
+      btn.style.borderColor = 'var(--border)';
+      btn.style.color = 'var(--ink-light)';
+      btn.style.background = 'transparent';
+      btn.textContent = '诗 取 名 字';
+    }
+  }
+  // 也更新诗词来源显示
+  renderPoemSource();
+}
+
+function renderPoemSource() {
+  let el = document.getElementById('poemSource');
+  if (!el) return;
+  if (state.poemMode && state.currentPoem) {
+    el.innerHTML = `
+      <div class="poem-quote">
+        <div class="poem-line">「${state.currentPoem.line}」</div>
+        <div class="poem-source">—— ${state.currentPoem.source}　<span class="poem-mood">${state.currentPoem.mood}</span></div>
+      </div>
+    `;
+    el.style.display = 'block';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function setLength(len) {
+  state.length = len;
+  state.surnameChars = [];
+  state.givenNameChars = [];
+  state.isCompoundSurname = false;
+  generateName();
+  render();
+  document.querySelectorAll('.length-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.length-btn[data-len="${len}"]`).classList.add('active');
+}
+
+function showToast(msg) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+// ═══════════════════════════════════════════
+//  启动
+// ═══════════════════════════════════════════
+function init() {
+  document.querySelectorAll('.length-btn').forEach(btn => {
+    btn.addEventListener('click', () => setLength(parseInt(btn.dataset.len)));
+  });
+
+  document.getElementById('btnRegenerate').addEventListener('click', () => {
+    if (state.poemMode) {
+      generateNameFromPoem();
+    } else {
+      generateName();
+    }
+    render();
+  });
+  document.getElementById('btnUnlockAll').addEventListener('click', unlockAll);
+  document.getElementById('btnClearAll').addEventListener('click', clearAll);
+  document.getElementById('btnSave').addEventListener('click', saveCurrentName);
+  document.getElementById('btnClearFavs').addEventListener('click', clearFavorites);
+  document.getElementById('btnPoem').addEventListener('click', () => {
+    if (state.poemMode) {
+      state.poemMode = false;
+      state.currentPoem = null;
+      updatePoemBtn();
+      generateName();
+      render();
+    } else {
+      generateNameFromPoem();
+      render();
+    }
+  });
+
+  // 输入框内容变化时自动重新生成（退出诗取模式）
+  document.getElementById('inputSurname').addEventListener('input', () => {
+    state.poemMode = false; state.currentPoem = null; updatePoemBtn();
+    generateName();
+    render();
+  });
+  document.getElementById('inputGiven').addEventListener('input', () => {
+    state.poemMode = false; state.currentPoem = null; updatePoemBtn();
+    generateName();
+    render();
+  });
+
+  renderFavorites();
+  generateName();
+  render();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
